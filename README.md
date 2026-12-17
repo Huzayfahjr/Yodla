@@ -26,6 +26,12 @@ So'zlar faqat shu qurilmada (`localStorage`) saqlanadi. Ko'chirish uchun: Sozlam
 | `index.html` | Butun ilova. Shu fayl claude.ai artifakti sifatida ham ishlaydi |
 | `voice/` | Ovoz yozuvlari: har bir `N.mp3` da bir nechta so'z, `index.json` da ularning o'rni |
 | `sw.js` | Internetsiz ishlash. Fayllar ro'yxati o'zgarsa `VERSION`, ovozlar qayta yig'ilsa `VOICE` ni oshiring |
+| `version.json` | Oxirgi versiya raqami va `index.html` hajmi. Ilova shunga qarab yangilanadi |
 | `manifest.webmanifest`, `icons/` | Telefonga o'rnatish uchun |
 
 Ovozlar [Kokoro-82M](https://huggingface.co/hexgrad/Kokoro-82M) (Apache 2.0) modeli bilan tayyorlangan.
+
+## Yangi versiya chiqarish
+
+1. `index.html` da `APPV` raqamini oshiring va `NEWS` ro'yxatiga nima o'zgarganini yozing.
+2. `./release.sh` ni ishga tushiring: u `version.json` ni shu raqam va hajm bilan yangilaydi.

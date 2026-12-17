@@ -1,14 +1,13 @@
 // Yodla — offline support. Bump VERSION when the list of shell files or an icon changes.
 // The cache name starts with "yodla-": other apps of huzayfahjr.github.io share the same cache storage.
-const VERSION = 'yodla-v2';
+const VERSION = 'yodla-v3';
 const VOICE = 'yodla-voice-v1'; // recorded words; bump when the files in voice/ are packed again
 const SHELL = ['./', './index.html', './manifest.webmanifest', './icons/icon-192.png', './icons/icon-512.png', './icons/maskable-192.png', './icons/maskable-512.png', './icons/apple-touch-icon.png'];
 const KEEP = [VERSION, VOICE];
 const FONT_HOSTS = ['fonts.googleapis.com', 'fonts.gstatic.com'];
-const timeout = ms => new Promise((_, no) => setTimeout(() => no(new Error('timeout')), ms));
 
 self.addEventListener('install', e => {
-  e.waitUntil(caches.open(VERSION).then(c => c.addAll(SHELL)).then(() => self.skipWaiting()));
+  e.waitUntil(caches.open(VERSION).then(c => c.addAll(SHELL.map(u => new Request(u, { cache: 'reload' })))).then(() => self.skipWaiting()));
 });
 self.addEventListener('activate', e => {
   e.waitUntil(caches.keys()
@@ -21,18 +20,11 @@ self.addEventListener('fetch', e => {
   if (req.method !== 'GET') return; // AI server calls go straight to the network
   const url = new URL(req.url);
 
-  // The page: fresh when online, the saved copy when offline or slow
+  // The page: the saved copy opens at once; index.html itself looks at version.json and downloads a newer page
   if (req.mode === 'navigate' && url.origin === location.origin) {
-    e.respondWith((async () => {
-      const cache = await caches.open(VERSION);
-      try {
-        const res = await Promise.race([fetch(req, { cache: 'no-cache' }), timeout(4000)]);
-        if (res.ok) e.waitUntil(cache.put('./index.html', res.clone()));
-        return res;
-      } catch {
-        return (await cache.match('./index.html')) || Response.error();
-      }
-    })());
+    e.respondWith(caches.open(VERSION)
+      .then(c => c.match('./index.html'))
+      .then(hit => hit || fetch(req)));
     return;
   }
 
