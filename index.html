@@ -302,6 +302,12 @@ approach|əˈprəʊtʃ|n|yondashuv|We need a new *approach* to teaching.|O'qitis
 reliable|rɪˈlaɪəbl|adj|ishonchli|Is this source *reliable*?|Bu manba ishonchlimi?`]
 ].map(([name,lvl,t])=>({name,lvl,ws:t.split('\n').map(l=>{const[en,ipa,pos,uz,e,u,note]=l.split('|');return{en,ipa,pos,uz,note:note||'',ex:[{en:e,uz:u}]}})}));
 
+/* ---------- Android app: the shell passes bar sizes and the back button, and offers the phone's own voice ---------- */
+const NAT=(()=>{try{return window.YodlaNative||null}catch(e){return null}})();
+window.__yodInsets=(t,b)=>{const r=document.documentElement.style;r.setProperty('--sat',(+t||0)+'px');r.setProperty('--sab',(+b||0)+'px')};
+if(NAT)try{const v=String(NAT.getInsets()).split(',');__yodInsets(v[0],v[1])}catch(e){}
+window.__yodBack=()=>{if(D.open){D.close();return true}if(!$('#sess').hidden){quit();return true}if(selM){selM=false;sel.clear();list();return true}if(location.hash&&location.hash!=='#bugun'){go('bugun');return true}return false};
+
 /* ---------- helpers ---------- */
 const $=s=>document.querySelector(s),$$=s=>[...document.querySelectorAll(s)];
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
@@ -383,15 +389,16 @@ const loadA=f=>AB[f]||(AB[f]=fetch(`voice/${f}.mp3`).then(r=>{if(!r.ok)throw 0;r
 const preA=t=>{const a=ak(t);if(a)loadA(a[0]).catch(()=>{})};
 let unl=false;addEventListener('pointerdown',()=>{if(unl)return;unl=true;PL.src='data:audio/wav;base64,UklGRiQAAABXQVZFZm10IBAAAAABAAEAQB8AAIA+AAACABAAZGF0YQAAAAA=';PL.play().catch(()=>{})},{capture:true});
 async function clip(a,r,me){const b=await loadA(a[0]);if(me!==spk)return;if(PL.u)URL.revokeObjectURL(PL.u);PL.u=URL.createObjectURL(new Blob([b.slice(a[1],a[1]+a[2])],{type:'audio/mpeg'}));PL.src=PL.u;PL.preservesPitch=true;PL.defaultPlaybackRate=PL.playbackRate=r;try{await PL.play()}catch(e){if(me===spk)throw e}}
-const canSay=t=>!!(TTS||voice()||(t===undefined?AX:ak(t)));
+const nSay=()=>{try{return!!(NAT&&NAT.canSay())}catch(e){return false}};
+const canSay=t=>!!(TTS||nSay()||voice()||(t===undefined?AX:ak(t)));
 if(C)C.use('tts').then(t=>{TTS=t;if(t)t.onState(s=>{if(s.state==='speaking')started=true});sched()}).catch(()=>{});
 function webSay(t,r){const v=voice();if(!v)return false;try{WS.cancel();const u=new SpeechSynthesisUtterance(t);u.voice=v;u.lang=v.lang;u.rate=r;WS.speak(u);return true}catch(e){return false}}
-function hush(){spk++;try{PL.pause();if(TTS)TTS.stop();if(WS)WS.cancel()}catch(e){}}
+function hush(){spk++;try{PL.pause();if(NAT)NAT.hush();if(TTS)TTS.stop();if(WS)WS.cancel()}catch(e){}}
 /* a second tap on the same speaker within a few seconds reads it slowly */
 let ls='',lt2=0,slow=false;
 function say(t,loud=false){t=String(t||'').replace(/\*/g,'').trim();if(!t)return;slow=loud&&t===ls&&Date.now()-lt2<6000&&!slow;if(loud){ls=t;lt2=Date.now()}hush();const me=spk,a=ak(t);
  if(a)clip(a,slow?.68:1,me).catch(()=>{if(me===spk)dev(t,slow?.7:.9,loud,me)});else dev(t,slow?.7:.9,loud,me)}
-function dev(t,r,loud,me){started=false;const no=()=>{if(!webSay(t,r)&&loud)toast("Bu so'zning ovozi hozircha yo'q")};
+function dev(t,r,loud,me){if(nSay()){NAT.say(t,r);return}started=false;const no=()=>{if(!webSay(t,r)&&loud)toast("Bu so'zning ovozi hozircha yo'q")};
  if(!TTS)return no();try{TTS.speak(t,{language:'en',rate:r}).catch(e=>{if(me!==spk)return;if(e&&e.code==='not_granted'){TTS=null;sched()}if(!started)no()})}catch(e){no()}}
 const sayB=(t,c='')=>canSay(t)?`<button type="button" class="ic say ${c}" data-say="${esc(t)}" aria-label="Talaffuzini eshitish">${ico('say')}</button>`:'';
 let AC;function beep(k){if(!cfg.snd)return;try{AC=AC||new(window.AudioContext||window.webkitAudioContext)();if(AC.state==='suspended')AC.resume();const t=AC.currentTime;({ok:[[660,0],[990,.09]],no:[[240,0],[190,.12]],end:[[523,0],[659,.1],[784,.2],[1047,.3]]})[k].forEach(([f,d])=>{const o=AC.createOscillator(),g=AC.createGain();o.type=k==='no'?'triangle':'sine';o.frequency.value=f;g.gain.setValueAtTime(.0001,t+d);g.gain.exponentialRampToValueAtTime(.09,t+d+.015);g.gain.exponentialRampToValueAtTime(.0001,t+d+.24);o.connect(g);g.connect(AC.destination);o.start(t+d);o.stop(t+d+.26)})}catch(e){}}
@@ -516,7 +523,7 @@ function whyH(){const p=plan(),sg=(k,o)=>`<div class="seg">${o.map(v=>`<button d
  return`${shh('Bugungi reja')}<div class="why"><div>${ring(p.due.length,1)}<span><b>Takrorlash</b>Oldin o'rgangan so'zlaringiz. Esdan chiqmasligi uchun ular 1, 3, 7, 16 va 35 kundan keyin qayta so'raladi. Xato qilgan so'zingiz tezroq qaytadi.${p.more?` Yana ${p.more} ta so'z navbatda turibdi, ular keyingi darsda chiqadi.`:''}</span></div><div>${ring(p.nw.length,1)}<span><b>Yangi</b>Birinchi marta ko'radigan so'zlaringiz. Avval ma'nosi ko'rsatiladi, keyin mashqda so'raladi.</span></div></div>
  <div class="note" style="margin:20px 0 6px">Darsni istalgan joyda to'xtatishingiz mumkin. Javob bergan so'zlaringiz saqlanadi, qolganlari kutib turadi.</div><div class="lab">Bir darsda ko'pi bilan nechta takrorlash</div>${sg('dueN',[10,20,30,40])}<div class="lab">Kuniga nechta yangi so'z</div>${sg('newN',[5,10,15,20])}<button class="btn big full" style="margin-top:22px" data-act="close">Tushunarli</button>`}
 function setH(){const sg=(k,o)=>`<div class="seg">${o.map(([v,l])=>`<button data-set="${k}" data-v="${v}" class="${String(cfg[k])===String(v)?'on':''}">${l}</button>`).join('')}</div>`;
- return`${shh('Sozlamalar','<claude-share></claude-share>')}<div class="lab" style="margin-top:0">Dars</div><div class="kv"><span>Kuniga yangi so'z</span>${sg('newN',[[5,5],[10,10],[15,15],[20,20]])}</div><div class="kv"><span>Bir darsda takrorlash</span>${sg('dueN',[[10,10],[20,20],[30,30],[40,40]])}</div><div class="kv"><span>Ko'rinish</span>${sg('mode',[['auto','Avto'],['light',"Yorug'"],['dark',"Qorong'i"]])}</div>${TTS||AX?'':`<div class="kv"><span>Talaffuz</span>${sg('acc',[['en-GB','Britan'],['en-US','Amerika']])}</div>`}
+ return`${shh('Sozlamalar','<claude-share></claude-share>')}<div class="lab" style="margin-top:0">Dars</div><div class="kv"><span>Kuniga yangi so'z</span>${sg('newN',[[5,5],[10,10],[15,15],[20,20]])}</div><div class="kv"><span>Bir darsda takrorlash</span>${sg('dueN',[[10,10],[20,20],[30,30],[40,40]])}</div><div class="kv"><span>Ko'rinish</span>${sg('mode',[['auto','Avto'],['light',"Yorug'"],['dark',"Qorong'i"]])}</div>${TTS||AX||NAT?'':`<div class="kv"><span>Talaffuz</span>${sg('acc',[['en-GB','Britan'],['en-US','Amerika']])}</div>`}
  <div class="lab">Ovoz va klaviatura</div><label class="sw"><span>So'zni o'zi o'qib bersin</span><input type="checkbox" data-sw="auto" ${cfg.auto?'checked':''}></label><label class="sw"><span>To'g'ri va xato javob tovushi</span><input type="checkbox" data-sw="snd" ${cfg.snd?'checked':''}></label>
  <label class="sw"><span>Yozish mashqida Yodla klaviaturasi</span><input type="checkbox" data-sw="kb" ${cfg.kb?'checked':''}></label><label class="sw"><span>Klaviatura ovozi</span><input type="checkbox" data-sw="ksnd" ${cfg.ksnd?'checked':''}></label><label class="sw"><span>Klaviatura tebranishi</span><input type="checkbox" data-sw="kvib" ${cfg.kvib?'checked':''}></label>
  <div class="lab">So'zlaringiz</div><div class="kv"><span>Qayerda saqlanadi</span><b>${{ok:'Hisobingizda',local:'Faqat shu qurilmada',err:'Xatolik bor',wait:'Ulanmoqda'}[S.sync]}</b></div><div class="lab">Zaxira nusxa</div><p class="sub2">Telefon almashsa yoki dastur o'chib ketsa, so'zlaringizni shu nusxadan qaytarasiz.</p><div class="two"><button class="btn lt" data-act="copy">Nusxa olish</button><button class="btn lt" data-act="imp">Qaytarish</button></div>${C?'':`<button class="btn lt full" style="margin-top:10px" data-act="fsave">Faylga saqlash</button>
@@ -633,19 +640,19 @@ async function gen(n){const c=gA=new AbortController();gD=n;sheet(`${shh(esc(n))
  catch(e){if(gA!==c)return;sheet(`${shh(esc(n))}<p style="margin-bottom:16px">${esc(aiErr(e))}. Mavzu yaratilgan, so'zlarni keyin ham qo'shishingiz mumkin.</p><div class="two"><button class="btn lt" data-act="gself">O'zim qo'shaman</button><button class="btn" data-act="gre">Qayta urinish</button></div>`,'gen')}}
 
 /* ---------- installable app ---------- */
-const APPV='1.2.0';let iev=null;const stand=()=>matchMedia('(display-mode: standalone),(display-mode: fullscreen)').matches||navigator.standalone===true;
+const APPV='1.3.0';let iev=null;const stand=()=>!!NAT||matchMedia('(display-mode: standalone),(display-mode: fullscreen)').matches||navigator.standalone===true;
 function instUI(){$('#inst').hidden=!(iev&&!C&&!stand()&&Date.now()-LS.get('instHide',0)>14*DAY)}
 async function install(){if(!iev)return;const e=iev;iev=null;e.prompt();try{await e.userChoice}catch(_){}instUI();if(SH.k==='set')$('#sh').innerHTML=setH()}
 addEventListener('beforeinstallprompt',e=>{if(C)return;e.preventDefault();iev=e;$('#instI').src='icons/icon-192.png';instUI()});
 addEventListener('appinstalled',()=>{iev=null;instUI();toast("Yodla o'rnatildi, bosh ekrandan oching")});
 if(!C&&/^https?:$/.test(location.protocol)&&!/claude|anthropic/.test(location.hostname)){if('serviceWorker'in navigator)navigator.serviceWorker.register('sw.js').catch(()=>{});try{navigator.storage.persist().catch(()=>{})}catch(e){}}
-const dkM=matchMedia('(prefers-color-scheme: dark)');function bars(){const m=document.querySelector('meta[name=theme-color]');if(m)m.content=(cfg.mode==='auto'?dkM.matches:cfg.mode==='dark')?'#262422':'#f7cf5c'}
+const dkM=matchMedia('(prefers-color-scheme: dark)');function bars(){const d=cfg.mode==='auto'?dkM.matches:cfg.mode==='dark',m=document.querySelector('meta[name=theme-color]');if(m)m.content=d?'#262422':'#f7cf5c';if(NAT)try{NAT.setBars(d)}catch(e){}}
 dkM.addEventListener('change',bars);
-function fsave(){const u=URL.createObjectURL(new Blob([dump()],{type:'application/json'})),a=document.createElement('a');a.href=u;a.download=`yodla-${dk()}.json`;a.click();setTimeout(()=>URL.revokeObjectURL(u),5000);toast('Fayl yuklab olindi')}
+function fsave(){if(NAT){NAT.save(`yodla-${dk()}.json`,dump());return}const u=URL.createObjectURL(new Blob([dump()],{type:'application/json'})),a=document.createElement('a');a.href=u;a.download=`yodla-${dk()}.json`;a.click();setTimeout(()=>URL.revokeObjectURL(u),5000);toast('Fayl yuklab olindi')}
 
 /* ---------- backup ---------- */
 const dump=()=>JSON.stringify({app:'yodla',v:1,items:[...S.m.values()].map(({_p,...o})=>o)});
-function copyB(){const t=dump();const man=()=>{sheet(`${shh('Zaxira nusxa')}<p style="margin-bottom:10px">Matnni belgilab, nusxalab oling.</p><textarea readonly id="bk"></textarea>`,'io');$('#bk').value=t;$('#bk').select()};try{navigator.clipboard.writeText(t).then(()=>toast('Nusxa olindi. Uni Telegram yoki fayl ichida saqlab qo\'ying.'),man)}catch(e){man()}}
+function copyB(){const t=dump();if(NAT){NAT.copy(t);toast('Nusxa olindi. Uni xavfsiz joyga saqlab qo\'ying.');return}const man=()=>{sheet(`${shh('Zaxira nusxa')}<p style="margin-bottom:10px">Matnni belgilab, nusxalab oling.</p><textarea readonly id="bk"></textarea>`,'io');$('#bk').value=t;$('#bk').select()};try{navigator.clipboard.writeText(t).then(()=>toast('Nusxa olindi. Uni Telegram yoki fayl ichida saqlab qo\'ying.'),man)}catch(e){man()}}
 function impB(){sheet(`${shh('Nusxadan qaytarish')}<textarea id="im" aria-label="Zaxira nusxa matni" placeholder="Nusxa olingan matnni shu yerga joylang"></textarea><button class="btn full" style="margin-top:12px" data-act="doimp">Qaytarish</button><label class="btn lt full" style="margin-top:10px;cursor:pointer">Fayldan tanlash<input type="file" id="imF" accept=".json,.txt,application/json,text/plain" hidden></label>`,'io');$('#imF').onchange=async e=>{const f=e.target.files[0];if(f){$('#im').value=await f.text();doImp()}}}
 function doImp(){let j;try{j=JSON.parse($('#im').value)}catch(e){toast("Bu matn zaxira nusxaga o'xshamaydi");return}if(!j||j.app!=='yodla'||!Array.isArray(j.items)){toast("Bu matn zaxira nusxaga o'xshamaydi");return}let n=0;const num=x=>Math.max(0,+x||0);
  j.items.forEach(o=>{if(!o)return;if(o.kind==='w'&&o.en&&o.uz&&!dup(o.en)){put({...mk(o),box:Math.min(5,num(o.box)|0),due:num(o.due),ok:num(o.ok),bad:num(o.bad),seen:num(o.seen),star:!!o.star,ts:num(o.ts)||Date.now()});n++}else if(o.kind==='t'&&o.name)addT(String(o.name));else if(o.kind==='s'&&o.days&&!Object.keys(stats().days).length){const days={};for(const k in o.days)if(/^\d{4}-\d\d-\d\d$/.test(k)){const d=o.days[k]||{};days[k]={n:num(d.n),ok:num(d.ok),nw:num(d.nw)}}put({id:'stats',kind:'s',days})}});D.close();toast(`${n} ta so'z qaytarildi`)}

@@ -1,0 +1,45 @@
+plugins {
+    id 'com.android.application'
+}
+
+def ciVersion = (System.getenv('VERSION_CODE') ?: '1') as int
+
+android {
+    namespace 'uz.yodla.app'
+    compileSdk 34
+
+    defaultConfig {
+        applicationId 'uz.yodla.app'
+        minSdk 24
+        targetSdk 34
+        versionCode ciVersion
+        versionName "1.3.${ciVersion}"
+    }
+
+    signingConfigs {
+        release {
+            storeFile file('../release.p12')
+            storeType 'pkcs12'
+            storePassword System.getenv('KEYSTORE_PASSWORD')
+            keyAlias 'yodla'
+            keyPassword System.getenv('KEYSTORE_PASSWORD')
+        }
+    }
+
+    buildTypes {
+        release {
+            minifyEnabled false
+            // without the key (a test build) the APK stays unsigned
+            if (System.getenv('KEYSTORE_PASSWORD')) signingConfig signingConfigs.release
+        }
+    }
+
+    compileOptions {
+        sourceCompatibility JavaVersion.VERSION_17
+        targetCompatibility JavaVersion.VERSION_17
+    }
+}
+
+dependencies {
+    implementation 'androidx.core:core:1.13.1'
+}

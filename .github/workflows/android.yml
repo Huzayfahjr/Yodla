@@ -1,0 +1,83 @@
+name: Android APK
+
+on:
+  push:
+    branches: [main]
+    paths: ['android/**', '.github/workflows/android.yml']
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      # One script, fully logged: uses the JDK and Android SDK that come with the runner,
+      # downloads Gradle, signs with the keystore from the repository secrets.
+      - name: Build signed APK
+        id: build
+        env:
+          KEYSTORE_PASSWORD: ${{ secrets.KEYSTORE_PASSWORD }}
+          KEYSTORE_B64: ${{ secrets.KEYSTORE_B64 }}
+          VERSION_CODE: ${{ github.run_number }}
+        run: |
+          set -o pipefail
+          # secrets are handled before tracing starts, so they never reach the public log
+          OUT=app-release.apk
+          if [ -z "$KEYSTORE_PASSWORD" ] || [ -z "$KEYSTORE_B64" ]; then
+            echo "::warning::KEYSTORE_B64 / KEYSTORE_PASSWORD secrets are missing: test build only, nothing is released"
+            unset KEYSTORE_PASSWORD; OUT=app-release-unsigned.apk
+          else
+            printf '%s' "$KEYSTORE_B64" | tr -d ' \r\n\t' | base64 -d > android/release.p12 || { echo "KEYSTORE_B64 is not valid base64" | tee /tmp/build.log; exit 1; }
+            echo "signed=1" >> "$GITHUB_OUTPUT"
+          fi
+          {
+            set -ex
+            export JAVA_HOME="${JAVA_HOME_17_X64:-$JAVA_HOME}"
+            export PATH="$JAVA_HOME/bin:$PATH"
+            java -version
+            export ANDROID_HOME="${ANDROID_HOME:-$ANDROID_SDK_ROOT}"
+            echo "ANDROID_HOME=$ANDROID_HOME"
+            ls "$ANDROID_HOME/platforms" "$ANDROID_HOME/build-tools" || true
+            echo "sdk.dir=$ANDROID_HOME" > android/local.properties
+            curl -fsSL -o /tmp/gradle.zip https://services.gradle.org/distributions/gradle-8.7-bin.zip
+            unzip -q /tmp/gradle.zip -d /tmp
+            cd android
+            /tmp/gradle-8.7/bin/gradle assembleRelease --no-daemon --stacktrace --warning-mode=summary
+            cp app/build/outputs/apk/release/$OUT ../Yodla.apk
+            ls -la ../Yodla.apk
+          } 2>&1 | tee /tmp/build.log
+
+      - name: Publish to Releases
+        id: release
+        if: steps.build.outputs.signed == '1'
+        uses: softprops/action-gh-release@v2
+        with:
+          tag_name: app-v${{ github.run_number }}
+          name: Yodla 1.3.${{ github.run_number }}
+          files: Yodla.apk
+          make_latest: true
+          body: |
+            Android ilovasi. Telefonda **Yodla.apk** faylini yuklab oling va o'rnating.
+            Doimiy havola: https://github.com/${{ github.repository }}/releases/latest/download/Yodla.apk
+
+      - name: Save build log on failure
+        if: failure()
+        run: |
+          [ -f /tmp/build.log ] || echo "no build log" > /tmp/build.log
+          {
+            echo "build step: ${{ steps.build.outcome }} | release step: ${{ steps.release.outcome }}"
+            tail -n 300 /tmp/build.log
+          } > /tmp/out.log
+          git config user.name "ci"
+          git config user.email "ci@users.noreply.github.com"
+          git checkout --orphan ci-logs
+          git rm -rf -q . || true
+          rm -rf android Yodla.apk
+          cp /tmp/out.log build.log
+          git add build.log
+          git commit -qm "build log #${{ github.run_number }}"
+          git push -f origin ci-logs
