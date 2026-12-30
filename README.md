@@ -9,7 +9,7 @@ Manzil: https://huzayfahjr.github.io/Yodla/
 - **Bugungi reja** — takrorlash vaqti kelgan va yangi so'zlar; oraliqlar 1, 3, 7, 16, 35 kun.
 - **7 xil mashq** — test, kartochka, eshitish, yozish, harf yig'ish, juftlash, gap to'ldirish.
 - **Mavzular** — o'zingiz yaratasiz yoki 10 ta tayyor mavzudan (120 ta so'z) olasiz, har birini alohida yodlaysiz.
-- **Essential 1** — 4000 Essential English Words 1-kitobidagi 30 ta unit bo'yicha 600 ta so'z; har bir unitning foizi ko'rinadi. Tarjima va misollar o'zimizniki.
+- **Essential 1 va 2** — 4000 Essential English Words 1- va 2-kitoblaridagi 30 tadan unit, 600 tadan so'z; har bir unitning foizi ko'rinadi. Tarjima va misollar o'zimizniki.
 - **Talaffuz** — eng ko'p ishlatiladigan so'zlar uchun tayyor britancha ovoz yozuvlari; karnayni ikkinchi marta bossangiz, sekin o'qiydi. Boshqa so'zlarni qurilma ovozi o'qiydi.
 - **Misollar** — har bir so'zga o'zingiz yoki AI yordamida misol gap qo'shasiz.
 - **AI (ixtiyoriy)** — tarjima, misollar, mavzuga so'z tanlash, rasmdan so'z ajratish. Server: [Istizkor/worker](https://github.com/Huzayfahjr/Istizkor/tree/main/worker).
