@@ -100,6 +100,12 @@ input:not([type=checkbox]):not([type=file]),select,textarea{width:100%;min-heigh
 .selbar{position:sticky;bottom:112px;margin-top:12px;background:#222120;color:#fff;box-shadow:0 12px 30px rgb(0 0 0/.35);border-radius:22px;padding:8px;display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:4px}.selbar b{grid-column:1/-1;padding:4px 8px 0;font-size:15px}.selbar button{border:0;background:none;color:inherit;min-height:46px;font-weight:700;font-size:14px;border-radius:9px}.selbar button:disabled{opacity:.4}
 .rows>li.empty{border:0}.rows>li.empty,.empty{padding:34px 10px;text-align:center;display:grid;gap:12px;justify-items:center;color:var(--mute)}
 </style>
+<style>
+.bkc,.un{display:grid;grid-template-columns:auto minmax(0,1fr) auto;gap:14px;align-items:center;width:100%;text-align:left;border:0;background:none;color:inherit}.bkc{background:var(--card);border-radius:24px;box-shadow:var(--sh);padding:16px}.bkc:active{transform:scale(.985)}.un{padding:11px 4px 11px 0}
+.bkc b,.un b{display:block;font-weight:600;font-size:17px;line-height:1.25}.bkc small,.un small{display:block;font-size:14px;color:var(--mute);margin-top:2px}.bkc .tr,.un .tr{margin-top:9px}.un em{font-style:normal;font-weight:600;color:var(--ink)}.bkc strong,.un strong{font-weight:600;font-size:15px;min-width:44px;text-align:right}
+.bkc .tile,.un .fl{background:var(--y);color:#222120}#v-kitob .fbody{--fc:var(--card);background:var(--card)}.bkh{display:grid;grid-template-columns:auto minmax(0,1fr);gap:4px 14px;align-items:center;border-radius:26px}.bkh strong{font-size:46px;font-weight:500;letter-spacing:-.05em;line-height:1.1}.bkh b,.bkh small{display:block}.bkh small{font-size:14px;color:var(--mute)}.bkh .tr{grid-column:1/-1;height:9px;margin-top:10px}.bkh .tr i{background:var(--y)}
+</style>
+<section class="view" id="v-kitob" hidden><div class="wrap"><div class="head"><h1>Essential 1</h1><button class="lnk" data-act="home">Orqaga</button></div><div id="bkH"></div><div class="sech"><h2>Unitlar <b>30</b></h2></div><ul class="rows cards" id="bkL"></ul></div></section>
 <section class="view" id="v-sozlar" hidden><div class="wrap"><div class="head"><h1>So'zlar</h1><button class="lnk" id="selBtn" data-act="selmode">Tanlash</button></div><input type="search" id="q" placeholder="Inglizcha yoki o'zbekcha qidirish" aria-label="Qidirish" autocomplete="off"><div class="chips" id="fChips"></div><div class="sech" style="margin:10px 0 12px"><span class="mute" id="cnt"></span><select id="sort" aria-label="Tartib" style="width:auto;min-height:44px;padding:6px 10px"><option value="new">Oxirgi qo'shilgan</option><option value="az">Alifbo bo'yicha</option><option value="hard">Ko'p xato qilingan</option><option value="low">Hali yodlanmagan</option></select></div><button class="btn ac full" id="exAll" data-act="exall" style="margin-bottom:12px" hidden></button><ul class="rows cards" id="list"></ul><div style="text-align:center;margin-top:14px"><button class="btn lt" id="more" data-act="more" hidden>Yana ko'rsatish</button></div><div class="selbar" id="selbar" hidden><b id="selN"></b><button data-act="selall">Hammasi</button><button data-act="selgo">Mashq</button><button data-act="selmove">Mavzu</button><button data-act="seldel">O'chirish</button></div></div></section>
 
 <style>
@@ -181,6 +187,7 @@ dialog{border:0;padding:0;color:var(--ink);background:var(--bg);width:100%;max-w
 'use strict';
 {
 /* ---------- ready packs: en|ipa|pos|uz|example with *word*|translation|note ---------- */
+const parse=t=>t.split('\n').map(l=>{const[en,ipa,pos,uz,e,u,note]=l.split('|');return{en,ipa,pos,uz,note:note||'',ex:[{en:e,uz:u}]}});
 const PACKS=[
 ['Kundalik hayot','A1',`wake up|weɪk ʌp|v|uyg'onmoq|I *wake up* at seven every day.|Men har kuni soat yettida uyg'onaman.
 breakfast|ˈbrekfəst|n|nonushta|We have *breakfast* together.|Biz birga nonushta qilamiz.
@@ -302,7 +309,611 @@ opportunity|ˌɒpəˈtjuːnəti|n|imkoniyat|This is a great *opportunity* for st
 however|haʊˈevə|adv|biroq, ammo|The plan is good. *However*, it is expensive.|Reja yaxshi. Biroq u qimmat.
 approach|əˈprəʊtʃ|n|yondashuv|We need a new *approach* to teaching.|O'qitishga yangi yondashuv kerak.
 reliable|rɪˈlaɪəbl|adj|ishonchli|Is this source *reliable*?|Bu manba ishonchlimi?`]
-].map(([name,lvl,t])=>({name,lvl,ws:t.split('\n').map(l=>{const[en,ipa,pos,uz,e,u,note]=l.split('|');return{en,ipa,pos,uz,note:note||'',ex:[{en:e,uz:u}]}})}));
+].map(([name,lvl,t])=>({name,lvl,ws:parse(t)}));
+/* ---------- a book by units: the same line format as the packs; translations and examples are our own ---------- */
+const BOOK={name:'Essential 1',units:[
+`afraid|əˈfreɪd|adj|qo'rqqan|My sister is *afraid* of dogs.|Singlim itlardan qo'rqadi.
+agree|əˈɡriː|v|rozi bo'lmoq|I *agree* with your idea.|Fikringizga qo'shilaman.
+angry|ˈæŋɡri|adj|jahli chiqqan|Dad was *angry* because I came home late.|Kech kelganim uchun dadamning jahli chiqdi.
+arrive|əˈraɪv|v|yetib kelmoq|Our train *arrives* at six.|Poyezdimiz soat oltida yetib keladi.
+attack|əˈtæk|v|hujum qilmoq|The wolves *attacked* the sheep at night.|Bo'rilar kechasi qo'ylarga hujum qildi.
+bottom|ˈbɒtəm|n|tub, pastki qism|Your keys are at the *bottom* of the bag.|Kalitlaringiz sumkaning tubida.
+clever|ˈklevə|adj|aqlli, ziyrak|She is a *clever* student.|U aqlli o'quvchi.
+cruel|ˈkruːəl|adj|shafqatsiz|It is *cruel* to hit animals.|Hayvonlarni urish shafqatsizlikdir.
+finally|ˈfaɪnəli|adv|nihoyat|We *finally* found the right house.|Nihoyat kerakli uyni topdik.
+hide|haɪd|v|yashirmoq, yashirinmoq|The boy *hid* behind the door.|Bola eshik orqasiga yashirindi.|hid – hidden
+hunt|hʌnt|v|ov qilmoq|Owls *hunt* mice in the dark.|Boyo'g'lilar qorong'ida sichqon ovlaydi.
+lot|lɒt|n|ko'p miqdor|He drinks a *lot* of tea.|U juda ko'p choy ichadi.
+middle|ˈmɪdl|n|o'rta|There is a table in the *middle* of the room.|Xona o'rtasida stol bor.
+moment|ˈməʊmənt|n|lahza, on|Wait a *moment*, please.|Iltimos, bir lahza kutib turing.
+pleased|pliːzd|adj|mamnun|The teacher was *pleased* with our work.|O'qituvchi ishimizdan mamnun bo'ldi.
+promise|ˈprɒmɪs|v|va'da bermoq|I *promise* to call you tomorrow.|Ertaga qo'ng'iroq qilishga va'da beraman.
+reply|rɪˈplaɪ|v|javob bermoq|She *replied* to my message at once.|U xabarimga darrov javob berdi.
+safe|seɪf|adj|xavfsiz|Keep your money in a *safe* place.|Pulingizni xavfsiz joyda saqlang.
+trick|trɪk|n|hiyla, nayrang|He played a *trick* on his brother.|U ukasiga hiyla ishlatdi.
+well|wel|adv|yaxshi (ravish)|My mother cooks very *well*.|Onam juda yaxshi ovqat pishiradi.`,
+`adventure|ədˈventʃə|n|sarguzasht|Our trip to the mountains was a real *adventure*.|Tog'ga safarimiz haqiqiy sarguzasht bo'ldi.
+approach|əˈprəʊtʃ|v|yaqinlashmoq|A stranger *approached* us in the park.|Parkda bizga bir notanish odam yaqinlashdi.
+carefully|ˈkeəfəli|adv|ehtiyotkorlik bilan|Please drive *carefully* in the rain.|Yomg'irda ehtiyot bo'lib haydang.
+chemical|ˈkemɪkl|n|kimyoviy modda|This *chemical* is dangerous for your skin.|Bu kimyoviy modda teri uchun xavfli.
+create|kriˈeɪt|v|yaratmoq|He *created* a new game for phones.|U telefonlar uchun yangi o'yin yaratdi.
+evil|ˈiːvl|adj|yovuz|The *evil* king had no friends.|Yovuz podshohning do'stlari yo'q edi.
+experiment|ɪkˈsperɪmənt|n|tajriba, sinov|We did an *experiment* with water and salt.|Suv va tuz bilan tajriba o'tkazdik.
+kill|kɪl|v|o'ldirmoq|Cold weather can *kill* young plants.|Sovuq havo yosh o'simliklarni nobud qilishi mumkin.
+laboratory|ləˈbɒrətri|n|laboratoriya|She works in a hospital *laboratory*.|U shifoxona laboratoriyasida ishlaydi.
+laugh|lɑːf|n|kulgi|Grandpa has a warm *laugh*.|Bobomning kulgisi juda samimiy.
+loud|laʊd|adj|baland (ovoz)|The music is too *loud*.|Musiqa juda baland.
+nervous|ˈnɜːvəs|adj|asabiy, hayajonlangan|I feel *nervous* before exams.|Imtihon oldidan hayajonlanaman.
+noise|nɔɪz|n|shovqin|What is that *noise* outside?|Tashqaridagi bu shovqin nima?
+project|ˈprɒdʒekt|n|loyiha|Our school *project* is about birds.|Maktab loyihamiz qushlar haqida.
+scare|skeə|v|qo'rqitmoq|That film *scared* the children.|O'sha film bolalarni qo'rqitdi.
+secret|ˈsiːkrət|n|sir|Can you keep a *secret*?|Sir saqlay olasizmi?
+shout|ʃaʊt|v|baqirmoq|Don't *shout*, the baby is sleeping.|Baqirmang, chaqaloq uxlayapti.
+smell|smel|v|hidlamoq, hid kelmoq|I can *smell* fresh bread.|Yangi yopilgan non hidi kelyapti.
+terrible|ˈterəbl|adj|dahshatli, juda yomon|We had *terrible* weather last week.|O'tgan hafta havo juda yomon bo'ldi.
+worse|wɜːs|adj|yomonroq|My headache is *worse* today.|Bugun boshim battar og'riyapti.`,
+`alien|ˈeɪliən|n|o'zga sayyoralik|The film is about an *alien* from Mars.|Film Marsdan kelgan o'zga sayyoralik haqida.
+among|əˈmʌŋ|prep|orasida|I found your letter *among* my books.|Xatingizni kitoblarim orasidan topdim.
+chart|tʃɑːt|n|jadval, diagramma|The *chart* shows our sales for the year.|Diagrammada yillik savdomiz ko'rsatilgan.
+cloud|klaʊd|n|bulut|There is not one *cloud* in the sky.|Osmonda birorta ham bulut yo'q.
+comprehend|ˌkɒmprɪˈhend|v|anglamoq, tushunmoq|I could not *comprehend* his words.|Uning so'zlarini anglay olmadim.
+describe|dɪˈskraɪb|v|tasvirlamoq, ta'riflamoq|Can you *describe* your room?|Xonangizni tasvirlab bera olasizmi?
+ever|ˈevə|adv|biror marta, hech qachon|Have you *ever* seen the sea?|Biror marta dengizni ko'rganmisiz?
+fail|feɪl|v|uddalay olmamoq, yiqilmoq (imtihondan)|He *failed* his driving test twice.|U haydovchilik imtihonidan ikki marta yiqildi.
+friendly|ˈfrendli|adj|do'stona, xushmuomala|Our new neighbours are very *friendly*.|Yangi qo'shnilarimiz juda xushmuomala.
+grade|ɡreɪd|n|baho|She got a good *grade* in maths.|U matematikadan yaxshi baho oldi.
+instead|ɪnˈsted|adv|o'rniga|There was no coffee, so I had tea *instead*.|Qahva yo'q ekan, o'rniga choy ichdim.
+library|ˈlaɪbrəri|n|kutubxona|I borrowed this book from the *library*.|Bu kitobni kutubxonadan oldim.
+planet|ˈplænɪt|n|sayyora|Jupiter is the biggest *planet* near our Sun.|Yupiter Quyoshimiz atrofidagi eng katta sayyora.
+report|rɪˈpɔːt|n|hisobot, ma'ruza|I must finish my *report* today.|Hisobotimni bugun tugatishim kerak.
+several|ˈsevrəl|adj|bir nechta|He speaks *several* languages.|U bir nechta tilda gapiradi.
+solve|sɒlv|v|yechmoq, hal qilmoq|Nobody could *solve* the last problem.|Oxirgi masalani hech kim yecha olmadi.
+suddenly|ˈsʌdənli|adv|to'satdan|*Suddenly* the lights went out.|To'satdan chiroqlar o'chib qoldi.
+suppose|səˈpəʊz|v|taxmin qilmoq, o'ylamoq|I *suppose* he is at work now.|Menimcha, u hozir ishda.
+universe|ˈjuːnɪvɜːs|n|koinot|There are many stars in the *universe*.|Koinotda yulduzlar juda ko'p.
+view|vjuː|v|ko'rmoq, tomosha qilmoq|Thousands of people *viewed* the video.|Videoni minglab odam ko'rdi.`,
+`appropriate|əˈprəʊpriət|adj|mos, o'rinli|These shoes are not *appropriate* for school.|Bu poyabzal maktabga mos emas.
+avoid|əˈvɔɪd|v|qochmoq, chetlab o'tmoq|I try to *avoid* sugar.|Shakardan qochishga harakat qilaman.
+behave|bɪˈheɪv|v|o'zini tutmoq|The children *behaved* well at the party.|Bolalar bazmda o'zlarini yaxshi tutishdi.
+calm|kɑːm|adj|xotirjam, sokin|Stay *calm* and tell me everything.|Xotirjam bo'ling va hammasini ayting.
+concern|kənˈsɜːn|n|tashvish|My main *concern* is your health.|Mening asosiy tashvishim sizning sog'ligingiz.
+content|kənˈtent|adj|mamnun, qanoatlangan|He is *content* with his simple life.|U oddiy hayotidan mamnun.
+expect|ɪkˈspekt|v|kutmoq|We *expect* ten guests tonight.|Bugun kechqurun o'nta mehmon kutyapmiz.
+frequently|ˈfriːkwəntli|adv|tez-tez|Buses run *frequently* in the city.|Shaharda avtobuslar tez-tez qatnaydi.
+habit|ˈhæbɪt|n|odat|Reading before bed is a good *habit*.|Uxlashdan oldin kitob o'qish yaxshi odat.
+instruct|ɪnˈstrʌkt|v|o'rgatmoq, ko'rsatma bermoq|The guide *instructed* us to stay together.|Gid bizga birga yurishni tayinladi.
+issue|ˈɪʃuː|n|masala, muammo|Clean water is an important *issue*.|Toza suv muhim masala.
+none|nʌn|oth|hech qaysi, hech biri|*None* of my friends smoke.|Do'stlarimning hech biri chekmaydi.
+patient|ˈpeɪʃnt|adj|sabrli|A good teacher is always *patient*.|Yaxshi o'qituvchi doim sabrli bo'ladi.
+positive|ˈpɒzətɪv|adj|ijobiy|Try to stay *positive* in hard times.|Qiyin paytda ham ijobiy fikrlashga harakat qiling.
+punish|ˈpʌnɪʃ|v|jazolamoq|They *punished* him for lying.|Yolg'on gapirgani uchun uni jazolashdi.
+represent|ˌreprɪˈzent|v|ifodalamoq, vakili bo'lmoq|The red line *represents* the river.|Qizil chiziq daryoni ifodalaydi.
+shake|ʃeɪk|v|silkitmoq, titramoq|*Shake* the bottle before you open it.|Ochishdan oldin shishani chayqating.|shook – shaken
+spread|spred|v|yoymoq, tarqalmoq|The news *spread* quickly.|Xabar tez tarqaldi.|spread – spread
+stroll|strəʊl|v|sayr qilmoq|We *strolled* along the river after dinner.|Kechki ovqatdan keyin daryo bo'ylab sayr qildik.
+village|ˈvɪlɪdʒ|n|qishloq|My grandparents live in a small *village*.|Buvim va bobom kichik qishloqda yashashadi.`,
+`aware|əˈweə|adj|xabardor|Are you *aware* of the new rules?|Yangi qoidalardan xabardormisiz?
+badly|ˈbædli|adv|yomon (ravish), qattiq|Our team played *badly* yesterday.|Kecha jamoamiz yomon o'ynadi.
+belong|bɪˈlɒŋ|v|tegishli bo'lmoq|This bag *belongs* to Malika.|Bu sumka Malikaga tegishli.
+continue|kənˈtɪnjuː|v|davom etmoq, davom ettirmoq|The rain *continued* all night.|Yomg'ir tun bo'yi davom etdi.
+error|ˈerə|n|xato|There is an *error* in this sentence.|Bu gapda xato bor.
+experience|ɪkˈspɪəriəns|n|tajriba|She has ten years of *experience*.|Uning o'n yillik tajribasi bor.
+field|fiːld|n|dala|Cows are eating grass in the *field*.|Dalada sigirlar o't yeyapti.
+hurt|hɜːt|v|og'ritmoq, shikastlamoq|I *hurt* my leg while running.|Yugurayotib oyog'imni shikastladim.|hurt – hurt
+judgment|ˈdʒʌdʒmənt|n|mulohaza, hukm|I trust your *judgment*.|Sizning mulohazangizga ishonaman.
+likely|ˈlaɪkli|adv|ehtimol, aftidan|He will very *likely* be late.|U katta ehtimol bilan kechikadi.
+normal|ˈnɔːml|adj|odatiy, normal|It is *normal* to feel tired after work.|Ishdan keyin charchash odatiy hol.
+rare|reə|adj|noyob, kam uchraydigan|This is a very *rare* flower.|Bu juda noyob gul.
+relax|rɪˈlæks|v|dam olmoq, bo'shashmoq|I *relax* with a book on Sundays.|Yakshanba kunlari kitob o'qib dam olaman.
+request|rɪˈkwest|v|so'ramoq, iltimos qilmoq|We *requested* a quiet table.|Biz tinchroq stol so'radik.
+reside|rɪˈzaɪd|v|istiqomat qilmoq, yashamoq|My uncle *resides* in Samarkand.|Amakim Samarqandda istiqomat qiladi.
+result|rɪˈzʌlt|n|natija|The exam *results* come out on Friday.|Imtihon natijalari juma kuni chiqadi.
+roll|rəʊl|v|dumalamoq, dumalatmoq|The ball *rolled* under the car.|To'p mashina tagiga dumalab ketdi.
+since|sɪns|prep|...dan beri|I have lived here *since* 2015.|Bu yerda 2015-yildan beri yashayman.
+visible|ˈvɪzəbl|adj|ko'rinadigan|The mountains are *visible* from my window.|Tog'lar derazamdan ko'rinib turadi.
+wild|waɪld|adj|yovvoyi|*Wild* horses live in these hills.|Bu adirlarda yovvoyi otlar yashaydi.`,
+`advantage|ədˈvɑːntɪdʒ|n|afzallik, ustunlik|Speaking two languages is a big *advantage*.|Ikki tilda gapirish katta afzallik.
+cause|kɔːz|v|sabab bo'lmoq|Ice on the road *caused* the accident.|Avariyaga yo'ldagi muz sabab bo'ldi.
+choice|tʃɔɪs|n|tanlov|You made the right *choice*.|Siz to'g'ri tanlov qildingiz.
+community|kəˈmjuːnəti|n|jamoa, mahalla ahli|The whole *community* helped to plant trees.|Daraxt ekishga butun mahalla yordam berdi.
+dead|ded|adj|o'lik, o'lgan|The tree has been *dead* for years.|Bu daraxt qurib qolganiga bir necha yil bo'ldi.
+distance|ˈdɪstəns|n|masofa|What is the *distance* between the two cities?|Ikki shahar orasidagi masofa qancha?
+escape|ɪˈskeɪp|v|qochib ketmoq|The bird *escaped* from its cage.|Qush qafasidan qochib ketdi.
+face|feɪs|v|yuzlanmoq, duch kelmoq|We must *face* this problem together.|Bu muammoga birga yuzlanishimiz kerak.
+follow|ˈfɒləʊ|v|ergashmoq, orqasidan bormoq|*Follow* me, I know the way.|Ortimdan yuring, yo'lni bilaman.
+fright|fraɪt|n|qo'rquv, cho'chish|The thunder gave me a *fright*.|Momaqaldiroq meni cho'chitib yubordi.
+ghost|ɡəʊst|n|arvoh|Do you believe in *ghosts*?|Arvohlarga ishonasizmi?
+individual|ˌɪndɪˈvɪdʒuəl|n|shaxs, alohida odam|Every *individual* learns in a different way.|Har bir shaxs o'zicha o'rganadi.
+pet|pet|n|uy hayvoni|My *pet* is a grey cat.|Mening uy hayvonim kulrang mushuk.
+reach|riːtʃ|v|yetmoq, yetib bormoq|We *reached* the top at noon.|Cho'qqiga tushda yetib bordik.
+return|rɪˈtɜːn|v|qaytmoq, qaytarmoq|He *returned* home after two years.|U ikki yildan keyin uyiga qaytdi.
+survive|səˈvaɪv|v|omon qolmoq|Few plants *survive* in the desert.|Cho'lda kam o'simlik omon qoladi.
+upset|ʌpˈset|adj|xafa|She is *upset* about her lost phone.|U yo'qolgan telefoni uchun xafa.
+voice|vɔɪs|n|ovoz|I heard my friend's *voice* outside.|Tashqarida do'stimning ovozini eshitdim.
+weather|ˈweðə|n|ob-havo|The *weather* is lovely today.|Bugun ob-havo ajoyib.
+wise|waɪz|adj|dono|My grandmother is a *wise* woman.|Buvim dono ayol.`,
+`allow|əˈlaʊ|v|ruxsat bermoq|My parents *allow* me to go out on Saturdays.|Ota-onam shanba kunlari ko'chaga chiqishimga ruxsat beradi.
+announce|əˈnaʊns|v|e'lon qilmoq|They *announced* the winner on TV.|G'olibni televizorda e'lon qilishdi.
+beside|bɪˈsaɪd|prep|yonida|Come and sit *beside* me.|Kelib yonimga o'tiring.
+challenge|ˈtʃælɪndʒ|n|qiyin vazifa, sinov|Learning to swim was a *challenge* for me.|Suzishni o'rganish men uchun qiyin sinov bo'ldi.
+claim|kleɪm|v|da'vo qilmoq|He *claims* that he saw a bear.|U ayiq ko'rganini da'vo qilyapti.
+condition|kənˈdɪʃn|n|holat, ahvol|The old car is in good *condition*.|Eski mashinaning holati yaxshi.
+contribute|kənˈtrɪbjuːt|v|hissa qo'shmoq|Everyone *contributed* to the gift.|Sovg'aga hamma hissa qo'shdi.
+difference|ˈdɪfrəns|n|farq|What is the *difference* between these words?|Bu so'zlarning farqi nima?
+divide|dɪˈvaɪd|v|bo'lmoq|Mum *divided* the cake into eight pieces.|Onam tortni sakkiz bo'lakka bo'ldi.
+expert|ˈekspɜːt|n|mutaxassis|He is an *expert* on old coins.|U eski tangalar bo'yicha mutaxassis.
+famous|ˈfeɪməs|adj|mashhur|Bukhara is *famous* for its old buildings.|Buxoro qadimiy binolari bilan mashhur.
+force|fɔːs|n|kuch|The *force* of the wind broke the window.|Shamol kuchi derazani sindirdi.
+harm|hɑːm|v|zarar yetkazmoq|Smoking *harms* your body.|Chekish tanangizga zarar yetkazadi.
+lay|leɪ|v|qo'ymoq, yotqizmoq|She *laid* the baby on the bed.|U chaqaloqni karavotga yotqizdi.|laid – laid
+peace|piːs|n|tinchlik|People everywhere want *peace*.|Hamma joyda odamlar tinchlik istaydi.
+prince|prɪns|n|shahzoda|The *prince* will be king one day.|Shahzoda bir kun podshoh bo'ladi.
+protect|prəˈtekt|v|himoya qilmoq|A hat *protects* you from the sun.|Shlyapa sizni quyoshdan himoya qiladi.
+sense|sens|v|sezmoq, his qilmoq|I *sensed* that something was wrong.|Nimadir noto'g'ri ekanini sezdim.
+sudden|ˈsʌdn|adj|to'satdan bo'lgan, kutilmagan|There was a *sudden* change in the weather.|Ob-havo kutilmaganda o'zgardi.
+therefore|ˈðeəfɔː|adv|shuning uchun|It was raining, *therefore* we stayed at home.|Yomg'ir yog'ayotgan edi, shuning uchun uyda qoldik.`,
+`accept|əkˈsept|v|qabul qilmoq|She *accepted* the job with a smile.|U ishni tabassum bilan qabul qildi.
+arrange|əˈreɪndʒ|v|tartibga solmoq, tashkil qilmoq|He *arranged* the books by size.|U kitoblarni o'lchamiga qarab terdi.
+attend|əˈtend|v|qatnashmoq|I *attend* English classes twice a week.|Haftada ikki marta ingliz tili darsiga qatnashaman.
+balance|ˈbæləns|v|muvozanat saqlamoq|Can you *balance* on one foot?|Bir oyoqda muvozanat saqlay olasizmi?
+contrast|ˈkɒntrɑːst|n|keskin farq, qarama-qarshilik|There is a big *contrast* between the two brothers.|Ikki aka-uka orasida katta farq bor.
+encourage|ɪnˈkʌrɪdʒ|v|ruhlantirmoq, dalda bermoq|My coach *encouraged* me to try again.|Murabbiyim yana urinib ko'rishga ruhlantirdi.
+familiar|fəˈmɪliə|adj|tanish|This song sounds *familiar*.|Bu qo'shiq tanish tuyulyapti.
+grab|ɡræb|v|shart ushlab olmoq|He *grabbed* my hand and ran.|U qo'limdan shart ushlab yugurdi.
+hang|hæŋ|v|osmoq, osilib turmoq|*Hang* your coat behind the door.|Paltongizni eshik orqasiga osing.|hung – hung
+huge|hjuːdʒ|adj|ulkan|They live in a *huge* house.|Ular ulkan uyda yashaydi.
+necessary|ˈnesəsəri|adj|zarur|Sleep is *necessary* for good health.|Yaxshi salomatlik uchun uyqu zarur.
+pattern|ˈpætn|n|naqsh, qolip|I like the *pattern* on this carpet.|Bu gilamning naqshi menga yoqadi.
+propose|prəˈpəʊz|v|taklif qilmoq|She *proposed* a new plan.|U yangi reja taklif qildi.
+purpose|ˈpɜːpəs|n|maqsad|What is the *purpose* of your visit?|Tashrifingizdan maqsad nima?
+release|rɪˈliːs|v|qo'yib yubormoq, ozod qilmoq|We *released* the fish into the lake.|Baliqni ko'lga qo'yib yubordik.
+require|rɪˈkwaɪə|v|talab qilmoq|This work *requires* a lot of time.|Bu ish ko'p vaqt talab qiladi.
+single|ˈsɪŋɡl|adj|bitta, yagona|There was a *single* apple on the tree.|Daraxtda bittagina olma bor edi.
+success|səkˈses|n|muvaffaqiyat|The party was a great *success*.|Bazm juda muvaffaqiyatli o'tdi.
+tear|teə|v|yirtmoq|Be careful, don't *tear* the paper.|Ehtiyot bo'ling, qog'ozni yirtmang.|tore – torn
+theory|ˈθɪəri|n|nazariya|He has a *theory* about dreams.|Uning tushlar haqida nazariyasi bor.`,
+`against|əˈɡenst|prep|qarshi, tiralib|We are playing *against* a strong team.|Biz kuchli jamoaga qarshi o'ynayapmiz.
+beach|biːtʃ|n|plyaj, sohil|The children built a castle on the *beach*.|Bolalar sohilda qal'a qurishdi.
+damage|ˈdæmɪdʒ|v|zarar yetkazmoq, buzmoq|The storm *damaged* our roof.|Bo'ron tomimizga zarar yetkazdi.
+discover|dɪˈskʌvə|v|kashf etmoq, topib olmoq|They *discovered* an old city under the sand.|Ular qum ostidan qadimiy shaharni topishdi.
+emotion|ɪˈməʊʃn|n|his-tuyg'u|He never shows his *emotions*.|U hech qachon his-tuyg'ularini ko'rsatmaydi.
+fix|fɪks|v|tuzatmoq|Can you *fix* my bike?|Velosipedimni tuzata olasizmi?
+frank|fræŋk|adj|ochiqko'ngil, samimiy|Let me be *frank* with you.|Sizga ochig'ini aytay.
+identify|aɪˈdentɪfaɪ|v|aniqlamoq, tanib olmoq|I can *identify* most birds by their songs.|Ko'p qushlarni sayrashidan tanib olaman.
+island|ˈaɪlənd|n|orol|You can reach the *island* only by boat.|Orolga faqat qayiqda borsa bo'ladi.
+ocean|ˈəʊʃn|n|okean|Whales live in the *ocean*.|Kitlar okeanda yashaydi.
+perhaps|pəˈhæps|adv|balki, ehtimol|*Perhaps* we will meet again.|Balki yana uchrashib qolarmiz.
+pleasant|ˈpleznt|adj|yoqimli|We had a *pleasant* evening together.|Birga yoqimli oqshom o'tkazdik.
+prevent|prɪˈvent|v|oldini olmoq|Washing hands *prevents* many illnesses.|Qo'l yuvish ko'p kasalliklarning oldini oladi.
+rock|rɒk|n|tosh, qoya|He sat on a big *rock* near the river.|U daryo bo'yidagi katta toshga o'tirdi.
+save|seɪv|v|qutqarmoq, asramoq|The doctor *saved* her life.|Shifokor uning hayotini saqlab qoldi.
+step|step|v|qadam qo'ymoq, bosmoq|Don't *step* on the wet floor.|Ho'l polni bosmang.
+still|stɪl|adv|hali ham|Are you *still* waiting for him?|Uni hali ham kutyapsizmi?
+taste|teɪst|n|ta'm|I love the *taste* of honey.|Asalning ta'mini yaxshi ko'raman.
+throw|θrəʊ|v|otmoq, uloqtirmoq|*Throw* the ball to me.|To'pni menga oting.|threw – thrown
+wave|weɪv|n|to'lqin|A big *wave* hit the boat.|Qayiqqa katta to'lqin urildi.`,
+`benefit|ˈbenɪfɪt|n|foyda|Walking every day has many *benefits*.|Har kuni piyoda yurishning foydasi ko'p.
+certain|ˈsɜːtn|adj|ishonchi komil, aniq|Are you *certain* about the time?|Vaqti aniqligiga ishonchingiz komilmi?
+chance|tʃɑːns|n|imkoniyat, ehtimol|Give me one more *chance*.|Menga yana bitta imkoniyat bering.
+effect|ɪˈfekt|n|ta'sir|The medicine had a quick *effect*.|Dori tez ta'sir qildi.
+essential|ɪˈsenʃl|adj|juda muhim, zarur|Water is *essential* for life.|Suv hayot uchun juda muhim.
+far|fɑː|adj|uzoq|The station is not *far* from here.|Bekat bu yerdan uzoq emas.
+focus|ˈfəʊkəs|v|diqqatni qaratmoq|*Focus* on your lesson, not on your phone.|Telefonga emas, darsga diqqat qarating.
+function|ˈfʌŋkʃn|n|vazifa, funksiya|What is the *function* of this button?|Bu tugmaning vazifasi nima?
+grass|ɡrɑːs|n|o't, maysa|The *grass* is wet this morning.|Bugun ertalab maysa ho'l.
+guard|ɡɑːd|v|qo'riqlamoq|Two dogs *guard* the farm.|Fermani ikkita it qo'riqlaydi.
+image|ˈɪmɪdʒ|n|tasvir, rasm|The *image* on the screen is not clear.|Ekrandagi tasvir aniq emas.
+immediate|ɪˈmiːdiət|adj|darhol bo'ladigan, zudlik bilan|We need an *immediate* answer.|Bizga darhol javob kerak.
+primary|ˈpraɪməri|adj|asosiy, birlamchi|My *primary* goal is to learn English.|Asosiy maqsadim ingliz tilini o'rganish.
+proud|praʊd|adj|g'ururlangan, faxrlanadigan|We are *proud* of our son.|Biz o'g'limiz bilan faxrlanamiz.
+remain|rɪˈmeɪn|v|qolmoq|Only two apples *remain* in the box.|Qutida faqat ikkita olma qoldi.
+rest|rest|v|dam olmoq|You look tired, go and *rest*.|Charchagan ko'rinasiz, borib dam oling.
+separate|ˈseprət|adj|alohida|The brothers sleep in *separate* rooms.|Aka-uka alohida xonalarda uxlaydi.
+site|saɪt|n|joy, maydon|This is a good *site* for a new school.|Bu yangi maktab uchun yaxshi joy.
+tail|teɪl|n|dum|The dog is moving its *tail*.|It dumini likillatyapti.
+trouble|ˈtrʌbl|n|muammo, tashvish|He is in *trouble* with the police.|Uning politsiya bilan muammosi bor.`,
+`anymore|ˌeniˈmɔː|adv|endi, ortiq (inkorda)|She doesn't live here *anymore*.|U endi bu yerda yashamaydi.
+asleep|əˈsliːp|adj|uxlab yotgan|The baby is *asleep*, so be quiet.|Chaqaloq uxlab yotibdi, jim bo'ling.
+berry|ˈberi|n|rezavor meva|We picked red *berries* in the forest.|O'rmonda qizil rezavor mevalar terdik.
+collect|kəˈlekt|v|yig'moq, to'plamoq|My brother *collects* old stamps.|Akam eski markalarni yig'adi.
+compete|kəmˈpiːt|v|raqobatlashmoq, bellashmoq|Ten runners *competed* for the prize.|Sovrin uchun o'nta yuguruvchi bellashdi.
+conversation|ˌkɒnvəˈseɪʃn|n|suhbat|We had a long *conversation* about work.|Ish haqida uzoq suhbatlashdik.
+creature|ˈkriːtʃə|n|jonzot, maxluq|Strange *creatures* live deep in the sea.|Dengiz tubida g'alati jonzotlar yashaydi.
+decision|dɪˈsɪʒn|n|qaror|It was a difficult *decision*.|Bu qiyin qaror bo'ldi.
+either|ˈaɪðə|oth|yo (... yo ...)|You can have *either* tea or coffee.|Yo choy, yo qahva olishingiz mumkin.
+forest|ˈfɒrɪst|n|o'rmon|It is dark and cool in the *forest*.|O'rmon ichi qorong'i va salqin.
+ground|ɡraʊnd|n|yer, zamin|The *ground* is covered with snow.|Yer qor bilan qoplangan.
+introduce|ˌɪntrəˈdjuːs|v|tanishtirmoq|Let me *introduce* you to my wife.|Sizni rafiqam bilan tanishtiray.
+marry|ˈmæri|v|turmush qurmoq|They *married* in spring.|Ular bahorda turmush qurishdi.
+prepare|prɪˈpeə|v|tayyorlamoq, tayyorlanmoq|I am *preparing* for the exam.|Imtihonga tayyorlanyapman.
+sail|seɪl|v|suzmoq (kema, yelkanli qayiqda)|They *sailed* across the lake.|Ular yelkanli qayiqda ko'lni kesib o'tishdi.
+serious|ˈsɪəriəs|adj|jiddiy|This is a *serious* mistake.|Bu jiddiy xato.
+spend|spend|v|sarflamoq, o'tkazmoq (vaqt)|He *spends* too much money on clothes.|U kiyimga juda ko'p pul sarflaydi.|spent – spent
+strange|streɪndʒ|adj|g'alati|I had a *strange* dream last night.|Kecha g'alati tush ko'rdim.
+truth|truːθ|n|haqiqat|Please tell me the *truth*.|Iltimos, menga haqiqatni ayting.
+wake|weɪk|v|uyg'onmoq, uyg'otmoq|Don't *wake* your father.|Dadangni uyg'otma.|woke – woken`,
+`alone|əˈləʊn|adj|yolg'iz|She was *alone* in the big house.|U katta uyda yolg'iz edi.
+apartment|əˈpɑːtmənt|n|kvartira|Our *apartment* is on the third floor.|Kvartiramiz uchinchi qavatda.
+article|ˈɑːtɪkl|n|maqola|I read an *article* about space.|Koinot haqida maqola o'qidim.
+artist|ˈɑːtɪst|n|rassom, san'atkor|The *artist* painted my grandfather.|Rassom bobomning suratini chizdi.
+attitude|ˈætɪtjuːd|n|munosabat|He has a good *attitude* to work.|Uning ishga munosabati yaxshi.
+compare|kəmˈpeə|v|solishtirmoq|*Compare* the prices before you buy.|Sotib olishdan oldin narxlarni solishtiring.
+judge|dʒʌdʒ|v|baho bermoq, hukm qilmoq|Don't *judge* people by their clothes.|Odamlarga kiyimiga qarab baho bermang.
+magazine|ˌmæɡəˈziːn|n|jurnal|She reads a fashion *magazine* every month.|U har oy moda jurnalini o'qiydi.
+material|məˈtɪəriəl|n|material, xomashyo|Wood is a good building *material*.|Yog'och yaxshi qurilish materiali.
+meal|miːl|n|ovqat, taom (bir mahal)|Lunch is my favourite *meal*.|Tushlik eng yoqtirgan ovqatim.
+method|ˈmeθəd|n|usul|This *method* is easy and quick.|Bu usul oson va tez.
+neighbor|ˈneɪbə|n|qo'shni|Our *neighbor* has three cats.|Qo'shnimizning uchta mushugi bor.|Britancha yozilishi: neighbour
+professional|prəˈfeʃənl|adj|professional, kasbiy|He is a *professional* photographer.|U professional fotograf.
+profit|ˈprɒfɪt|n|foyda (pul)|The shop made a small *profit* this year.|Do'kon bu yil ozroq foyda ko'rdi.
+quality|ˈkwɒləti|n|sifat|The *quality* of this cloth is excellent.|Bu matoning sifati a'lo.
+shape|ʃeɪp|n|shakl|The cake was in the *shape* of a heart.|Tort yurak shaklida edi.
+space|speɪs|n|joy, bo'shliq; koinot|There is no *space* in my bag.|Sumkamda joy yo'q.
+stair|steə|n|zina, zinapoya|He fell down the *stairs*.|U zinadan yiqilib tushdi.
+symbol|ˈsɪmbl|n|ramz, belgi|The white bird is a *symbol* of peace.|Oq qush tinchlik ramzi.
+thin|θɪn|adj|yupqa, ozg'in|Cut the bread into *thin* pieces.|Nonni yupqa bo'laklarga kesing.`,
+`blood|blʌd|n|qon|There was *blood* on his finger.|Uning barmog'ida qon bor edi.
+burn|bɜːn|v|yonmoq, kuydirmoq|I *burned* the rice again.|Guruchni yana kuydirib qo'ydim.
+cell|sel|n|hujayra|Your body has millions of *cells*.|Tanangizda millionlab hujayra bor.
+contain|kənˈteɪn|v|o'z ichiga olmoq|This juice *contains* no sugar.|Bu sharbatning tarkibida shakar yo'q.
+correct|kəˈrekt|adj|to'g'ri|Choose the *correct* answer.|To'g'ri javobni tanlang.
+crop|krɒp|n|ekin, hosil|Cotton is an important *crop* here.|Bu yerda paxta muhim ekin.
+demand|dɪˈmɑːnd|v|talab qilmoq|The workers *demanded* more money.|Ishchilar ko'proq pul talab qilishdi.
+equal|ˈiːkwəl|adj|teng|Cut it into two *equal* parts.|Uni ikkita teng qismga kesing.
+feed|fiːd|v|ovqatlantirmoq, boqmoq|She *feeds* the birds every morning.|U har kuni ertalab qushlarga don beradi.|fed – fed
+hole|həʊl|n|teshik, chuqur|There is a *hole* in my sock.|Paypog'imda teshik bor.
+increase|ɪnˈkriːs|v|oshmoq, oshirmoq|Prices *increased* again this month.|Bu oy narxlar yana oshdi.
+lord|lɔːd|n|lord, hukmdor|The *lord* of the castle was very rich.|Qal'a hukmdori juda boy edi.
+owe|əʊ|v|qarzdor bo'lmoq|I *owe* you five dollars.|Sizdan besh dollar qarzdorman.
+position|pəˈzɪʃn|n|holat, o'rin; lavozim|Sit in a comfortable *position*.|Qulay holatda o'tiring.
+raise|reɪz|v|ko'tarmoq|*Raise* your hand if you know the answer.|Javobni bilsangiz, qo'l ko'taring.
+responsible|rɪˈspɒnsəbl|adj|mas'ul, javobgar|Who is *responsible* for this room?|Bu xona uchun kim mas'ul?
+sight|saɪt|n|ko'rish; manzara|The sunset was a beautiful *sight*.|Quyosh botishi go'zal manzara edi.
+spot|spɒt|n|dog', xol; joy|The dog is white with black *spots*.|It oq, qora xollari bor.
+structure|ˈstrʌktʃə|n|tuzilish, inshoot|We learned about the *structure* of a leaf.|Barg tuzilishini o'rgandik.
+whole|həʊl|adj|butun|He ate the *whole* pizza.|U butun pitsani yeb qo'ydi.`,
+`coach|kəʊtʃ|n|murabbiy|Our *coach* trains us three times a week.|Murabbiyimiz bizni haftada uch marta mashq qildiradi.
+control|kənˈtrəʊl|v|boshqarmoq, nazorat qilmoq|This button *controls* the light.|Bu tugma chiroqni boshqaradi.
+description|dɪˈskrɪpʃn|n|tavsif, ta'rif|He gave a clear *description* of the thief.|U o'g'rini aniq ta'riflab berdi.
+direct|dəˈrekt|adj|to'g'ridan to'g'ri|Is there a *direct* flight to London?|Londonga to'g'ridan to'g'ri reys bormi?
+exam|ɪɡˈzæm|n|imtihon|I have an *exam* on Monday.|Dushanba kuni imtihonim bor.
+example|ɪɡˈzɑːmpl|n|misol|Can you give me an *example*?|Menga misol keltira olasizmi?
+limit|ˈlɪmɪt|n|chegara, cheklov|The speed *limit* here is 60.|Bu yerda tezlik chegarasi 60.
+local|ˈləʊkl|adj|mahalliy|We buy fruit at the *local* market.|Mevani mahalliy bozordan olamiz.
+magical|ˈmædʒɪkl|adj|sehrli|The old town looks *magical* at night.|Eski shahar kechasi sehrli ko'rinadi.
+mail|meɪl|n|pochta|Is there any *mail* for me today?|Bugun menga pochta bormi?
+novel|ˈnɒvl|n|roman|She is writing her first *novel*.|U birinchi romanini yozyapti.
+outline|ˈaʊtlaɪn|n|qisqacha reja, kontur|Write an *outline* before you start the essay.|Inshoni boshlashdan oldin qisqacha reja yozing.
+poet|ˈpəʊɪt|n|shoir|Navoi was a great *poet*.|Navoiy buyuk shoir bo'lgan.
+print|prɪnt|v|chop etmoq|Please *print* two pages for me.|Iltimos, menga ikki bet chop eting.
+scene|siːn|n|sahna, ko'rinish|The last *scene* of the film was sad.|Filmning oxirgi sahnasi g'amgin edi.
+sheet|ʃiːt|n|varaq|Take a *sheet* of paper and a pen.|Bir varaq qog'oz va ruchka oling.
+silly|ˈsɪli|adj|ahmoqona, tentak|That was a *silly* question.|Bu ahmoqona savol edi.
+store|stɔː|n|do'kon|The *store* opens at nine.|Do'kon soat to'qqizda ochiladi.
+suffer|ˈsʌfə|v|azob chekmoq|He *suffers* from bad headaches.|U kuchli bosh og'rig'idan azob chekadi.
+technology|tekˈnɒlədʒi|n|texnologiya|New *technology* changes our lives.|Yangi texnologiya hayotimizni o'zgartiradi.`,
+`across|əˈkrɒs|prep|narigi tomoniga, kesib o'tib|We walked *across* the bridge.|Ko'prikdan piyoda o'tdik.
+breathe|briːð|v|nafas olmoq|*Breathe* slowly and relax.|Sekin nafas oling va bo'shashing.
+characteristic|ˌkærəktəˈrɪstɪk|n|xususiyat|Kindness is her best *characteristic*.|Mehribonlik uning eng yaxshi xususiyati.
+consume|kənˈsjuːm|v|iste'mol qilmoq|Big cars *consume* a lot of petrol.|Katta mashinalar ko'p benzin yeydi.
+excite|ɪkˈsaɪt|v|hayajonlantirmoq|The idea of travelling *excites* me.|Sayohat qilish fikri meni hayajonlantiradi.
+extreme|ɪkˈstriːm|adj|haddan tashqari, o'ta|People here live in *extreme* heat.|Bu yerda odamlar o'ta issiqda yashaydi.
+fear|fɪə|n|qo'rquv|He has a *fear* of high places.|U balandlikdan qo'rqadi.
+fortunate|ˈfɔːtʃənət|adj|omadli, baxtli|We were *fortunate* to get tickets.|Chipta olishga omadimiz chopdi.
+happen|ˈhæpən|v|sodir bo'lmoq|What *happened* to your hand?|Qo'lingizga nima bo'ldi?
+length|leŋθ|n|uzunlik|The *length* of the river is 200 kilometres.|Daryoning uzunligi 200 kilometr.
+mistake|mɪˈsteɪk|n|xato|Everyone makes *mistakes*.|Hamma xato qiladi.
+observe|əbˈzɜːv|v|kuzatmoq|We *observed* the stars all night.|Tun bo'yi yulduzlarni kuzatdik.
+opportunity|ˌɒpəˈtjuːnəti|n|imkoniyat|This job is a great *opportunity*.|Bu ish ajoyib imkoniyat.
+prize|praɪz|n|sovrin|She won first *prize* in the competition.|U tanlovda birinchi sovrinni yutdi.
+race|reɪs|n|poyga|He finished the *race* in second place.|U poygani ikkinchi o'rinda tugatdi.
+realize|ˈrɪəlaɪz|v|anglab yetmoq|I *realized* that I was lost.|Adashib qolganimni anglab yetdim.
+respond|rɪˈspɒnd|v|javob qaytarmoq|He didn't *respond* to my email.|U xatimga javob qaytarmadi.
+risk|rɪsk|n|xavf, tavakkal|There is a *risk* of rain today.|Bugun yomg'ir yog'ish xavfi bor.
+wonder|ˈwʌndə|v|qiziqib o'ylamoq|I *wonder* where she is now.|Qiziq, u hozir qayerda ekan.
+yet|jet|adv|hali (inkor va so'roqda)|I have not finished *yet*.|Hali tugatganim yo'q.`,
+`academy|əˈkædəmi|n|akademiya|He studies at a music *academy*.|U musiqa akademiyasida o'qiydi.
+ancient|ˈeɪnʃənt|adj|qadimiy|Khiva is an *ancient* city.|Xiva qadimiy shahar.
+board|bɔːd|n|taxta, doska|The teacher wrote the date on the *board*.|O'qituvchi doskaga sanani yozdi.
+century|ˈsentʃəri|n|asr|This mosque was built in the 15th *century*.|Bu masjid XV asrda qurilgan.
+clue|kluː|n|ishora, dalil|The police found a *clue* near the door.|Politsiya eshik yonidan dalil topdi.
+concert|ˈkɒnsət|n|konsert|The *concert* starts at seven.|Konsert soat yettida boshlanadi.
+county|ˈkaʊnti|n|okrug, graflik|They live in the next *county*.|Ular qo'shni okrugda yashaydi.
+dictionary|ˈdɪkʃənri|n|lug'at|Look up the word in a *dictionary*.|So'zni lug'atdan qarang.
+exist|ɪɡˈzɪst|v|mavjud bo'lmoq|Dinosaurs no longer *exist*.|Dinozavrlar endi mavjud emas.
+flat|flæt|adj|tekis, yassi|The land here is completely *flat*.|Bu yerda yer butunlay tekis.
+gentleman|ˈdʒentlmən|n|janob, odobli erkak|A *gentleman* opened the door for us.|Bir janob bizga eshikni ochib berdi.
+hidden|ˈhɪdn|adj|yashirin|There is a *hidden* room behind the wall.|Devor orqasida yashirin xona bor.
+maybe|ˈmeɪbi|adv|balki|*Maybe* it will snow tomorrow.|Balki ertaga qor yog'ar.
+officer|ˈɒfɪsə|n|ofitser, mansabdor|The police *officer* stopped our car.|Politsiya xodimi mashinamizni to'xtatdi.
+original|əˈrɪdʒənl|adj|asl, dastlabki|Is this the *original* painting or a copy?|Bu asl rasmmi yoki nusxami?
+pound|paʊnd|v|qattiq urmoq|Someone *pounded* on the door at night.|Kechasi kimdir eshikni qattiq urdi.
+process|ˈprəʊses|n|jarayon|Making cheese is a long *process*.|Pishloq tayyorlash uzoq jarayon.
+publish|ˈpʌblɪʃ|v|nashr etmoq|Her first book was *published* last year.|Uning birinchi kitobi o'tgan yili nashr etildi.
+theater|ˈθɪətə|n|teatr|We went to the *theater* on Saturday.|Shanba kuni teatrga bordik.|Britancha yozilishi: theatre
+wealth|welθ|n|boylik|Health is better than *wealth*.|Sog'liq boylikdan afzal.`,
+`appreciate|əˈpriːʃieɪt|v|qadrlamoq|I really *appreciate* your help.|Yordamingizni juda qadrlayman.
+available|əˈveɪləbl|adj|mavjud, bo'sh|There are no rooms *available* tonight.|Bugun kechaga bo'sh xona yo'q.
+beat|biːt|v|yengmoq; urmoq|They *beat* us three to one.|Ular bizni uchga bir hisobida yengdi.|beat – beaten
+bright|braɪt|adj|yorqin, yorug'|She was wearing a *bright* yellow dress.|U yorqin sariq ko'ylak kiygan edi.
+celebrate|ˈselɪbreɪt|v|nishonlamoq|We *celebrate* Navruz in March.|Navro'zni mart oyida nishonlaymiz.
+determine|dɪˈtɜːmɪn|v|aniqlamoq, belgilamoq|The test will *determine* your level.|Test darajangizni aniqlaydi.
+disappear|ˌdɪsəˈpɪə|v|g'oyib bo'lmoq|The sun *disappeared* behind the clouds.|Quyosh bulutlar ortida g'oyib bo'ldi.
+else|els|adj|boshqa, yana|Do you want anything *else*?|Yana biror narsa xohlaysizmi?
+fair|feə|adj|adolatli|It is not *fair*, he got more than me!|Bu adolatdan emas, u mendan ko'p oldi!
+flow|fləʊ|v|oqmoq|This river *flows* into the sea.|Bu daryo dengizga quyiladi.
+forward|ˈfɔːwəd|adv|oldinga|Please move *forward* a little.|Iltimos, bir oz oldinga suriling.
+hill|hɪl|n|tepalik, adir|Their house is on a *hill*.|Ularning uyi tepalikda.
+level|ˈlevl|n|daraja|My English *level* is getting better.|Ingliz tili darajam yaxshilanyapti.
+lone|ləʊn|adj|yakka, yolg'iz|A *lone* tree stood in the field.|Dalada yakka daraxt turardi.
+puddle|ˈpʌdl|n|ko'lmak|The boy jumped into a *puddle*.|Bola ko'lmakka sakradi.
+response|rɪˈspɒns|n|javob|I am still waiting for a *response*.|Hali ham javob kutyapman.
+season|ˈsiːzn|n|fasl, mavsum|Autumn is my favourite *season*.|Kuz eng yoqtirgan faslim.
+solution|səˈluːʃn|n|yechim|We found a simple *solution*.|Oddiy yechim topdik.
+waste|weɪst|v|isrof qilmoq|Don't *waste* water.|Suvni isrof qilmang.
+whether|ˈweðə|oth|...mi yoki yo'qmi|I don't know *whether* he will come.|U keladimi yoki yo'qmi, bilmayman.`,
+`argue|ˈɑːɡjuː|v|bahslashmoq, janjallashmoq|They always *argue* about money.|Ular doim pul ustida janjallashadi.
+communicate|kəˈmjuːnɪkeɪt|v|muloqot qilmoq|We *communicate* by phone every day.|Har kuni telefon orqali muloqot qilamiz.
+crowd|kraʊd|n|olomon|There was a big *crowd* at the bazaar.|Bozorda katta olomon bor edi.
+depend|dɪˈpend|v|bog'liq bo'lmoq|The price *depends* on the size.|Narx o'lchamiga bog'liq.
+dish|dɪʃ|n|taom; idish|Plov is our national *dish*.|Palov milliy taomimiz.
+empty|ˈempti|adj|bo'sh|The fridge is almost *empty*.|Muzlatkich deyarli bo'sh.
+exact|ɪɡˈzækt|adj|aniq|Tell me the *exact* time.|Menga aniq vaqtni ayting.
+fresh|freʃ|adj|yangi, toza|I bought *fresh* bread this morning.|Bugun ertalab yangi non oldim.
+gather|ˈɡæðə|v|yig'moq, to'planmoq|The family *gathered* around the table.|Oila stol atrofida to'plandi.
+indicate|ˈɪndɪkeɪt|v|ko'rsatmoq, bildirmoq|The red light *indicates* danger.|Qizil chiroq xavfni bildiradi.
+item|ˈaɪtəm|n|narsa, buyum|There are five *items* on my list.|Ro'yxatimda beshta narsa bor.
+offer|ˈɒfə|v|taklif qilmoq|He *offered* me a cup of tea.|U menga bir piyola choy taklif qildi.
+price|praɪs|n|narx|The *price* of meat has gone up.|Go'sht narxi oshdi.
+product|ˈprɒdʌkt|n|mahsulot|This *product* is made in Uzbekistan.|Bu mahsulot O'zbekistonda ishlab chiqarilgan.
+property|ˈprɒpəti|n|mulk|This land is private *property*.|Bu yer xususiy mulk.
+purchase|ˈpɜːtʃəs|v|xarid qilmoq|You can *purchase* tickets online.|Chiptalarni onlayn xarid qilishingiz mumkin.
+recommend|ˌrekəˈmend|v|tavsiya qilmoq|I *recommend* this restaurant.|Bu restoranni tavsiya qilaman.
+select|sɪˈlekt|v|tanlab olmoq|*Select* a colour from the list.|Ro'yxatdan rang tanlang.
+tool|tuːl|n|asbob|A hammer is a useful *tool*.|Bolg'a foydali asbob.
+treat|triːt|v|munosabatda bo'lmoq; davolamoq|She *treats* everyone with respect.|U hammaga hurmat bilan munosabatda bo'ladi.`,
+`alive|əˈlaɪv|adj|tirik|Is your great-grandfather still *alive*?|Katta bobongiz hali tirikmi?
+bone|bəʊn|n|suyak|The dog is eating a *bone*.|It suyak g'ajiyapti.
+bother|ˈbɒðə|v|bezovta qilmoq|Don't *bother* me while I am working.|Ishlayotganimda meni bezovta qilmang.
+captain|ˈkæptɪn|n|kapitan, sardor|The *captain* of our team is very tall.|Jamoamiz sardori juda baland bo'yli.
+conclusion|kənˈkluːʒn|n|xulosa|What is the *conclusion* of the story?|Hikoyaning xulosasi nima?
+doubt|daʊt|n|shubha|I have no *doubt* that you will win.|G'alaba qilishingizga shubham yo'q.
+explore|ɪkˈsplɔː|v|tadqiq qilmoq, kashf etib yurmoq|We *explored* the old streets of Bukhara.|Buxoroning eski ko'chalarini kezib chiqdik.
+foreign|ˈfɒrən|adj|chet el, xorijiy|English is a *foreign* language for us.|Ingliz tili biz uchun chet tili.
+glad|ɡlæd|adj|xursand|I am *glad* to see you.|Sizni ko'rganimdan xursandman.
+however|haʊˈevə|adv|biroq, ammo|The car is old; *however*, it runs well.|Mashina eski, biroq yaxshi yuradi.
+injustice|ɪnˈdʒʌstɪs|n|adolatsizlik|He fought against *injustice* all his life.|U butun umr adolatsizlikka qarshi kurashdi.
+international|ˌɪntəˈnæʃnəl|adj|xalqaro|Tashkent has an *international* airport.|Toshkentda xalqaro aeroport bor.
+lawyer|ˈlɔːjə|n|advokat, yurist|My cousin works as a *lawyer*.|Amakivachcham advokat bo'lib ishlaydi.
+mention|ˈmenʃn|v|eslatib o'tmoq, tilga olmoq|He didn't *mention* your name.|U sizning ismingizni tilga olmadi.
+policy|ˈpɒləsi|n|siyosat, qoida|The shop has a new return *policy*.|Do'konda tovar qaytarishning yangi qoidasi bor.
+social|ˈsəʊʃl|adj|ijtimoiy|Many *social* problems start with poverty.|Ko'p ijtimoiy muammolar kambag'allikdan boshlanadi.
+speech|spiːtʃ|n|nutq|The director gave a short *speech*.|Direktor qisqa nutq so'zladi.
+staff|stɑːf|n|xodimlar|The hotel *staff* were very kind.|Mehmonxona xodimlari juda mehribon edi.
+toward|təˈwɔːd|prep|tomonga|The child ran *toward* his mother.|Bola onasi tomon yugurdi.|Britancha: towards
+wood|wʊd|n|yog'och|This table is made of *wood*.|Bu stol yog'ochdan yasalgan.`,
+`achieve|əˈtʃiːv|v|erishmoq|You can *achieve* anything if you work hard.|Astoydil harakat qilsangiz, hamma narsaga erishasiz.
+advise|ədˈvaɪz|v|maslahat bermoq|The doctor *advised* him to rest.|Shifokor unga dam olishni maslahat berdi.
+already|ɔːlˈredi|adv|allaqachon|I have *already* eaten.|Men allaqachon ovqatlandim.
+basic|ˈbeɪsɪk|adj|asosiy, oddiy|You need some *basic* tools for this work.|Bu ish uchun oddiy asboblar kerak.
+bit|bɪt|n|ozgina, bo'lakcha|I am a *bit* tired today.|Bugun ozgina charchaganman.
+consider|kənˈsɪdə|v|o'ylab ko'rmoq|We are *considering* a new car.|Yangi mashina olishni o'ylab ko'ryapmiz.
+destroy|dɪˈstrɔɪ|v|vayron qilmoq|The fire *destroyed* the whole building.|Yong'in butun binoni vayron qildi.
+entertain|ˌentəˈteɪn|v|ko'ngil ochmoq, vaqtini chog' qilmoq|The clown *entertained* the children.|Masxaraboz bolalarning vaqtini chog' qildi.
+extra|ˈekstrə|adj|qo'shimcha|Can I have an *extra* chair?|Qo'shimcha stul olsam bo'ladimi?
+goal|ɡəʊl|n|maqsad; gol|My *goal* is to read one book a week.|Maqsadim haftada bitta kitob o'qish.
+lie|laɪ|v|yolg'on gapirmoq|Don't *lie* to your parents.|Ota-onangizga yolg'on gapirmang.
+meat|miːt|n|go'sht|He doesn't eat *meat*.|U go'sht yemaydi.
+opinion|əˈpɪnjən|n|fikr|In my *opinion*, this film is boring.|Mening fikrimcha, bu film zerikarli.
+real|rɪəl|adj|haqiqiy|Is this *real* gold?|Bu haqiqiy oltinmi?
+reflect|rɪˈflekt|v|aks ettirmoq|The lake *reflects* the mountains.|Ko'l tog'larni aks ettiradi.
+regard|rɪˈɡɑːd|v|deb hisoblamoq, qaramoq|People *regard* him as a good leader.|Odamlar uni yaxshi rahbar deb hisoblaydi.
+serve|sɜːv|v|xizmat qilmoq; tortmoq (ovqat)|They *serve* hot food until ten.|Ular soat o'ngacha issiq ovqat tortishadi.
+vegetable|ˈvedʒtəbl|n|sabzavot|Eat more *vegetables* and fruit.|Ko'proq sabzavot va meva yeng.
+war|wɔː|n|urush|My great-grandfather was in the *war*.|Katta bobom urushda bo'lgan.
+worth|wɜːθ|adj|arziydigan, qiymatga ega|This museum is *worth* a visit.|Bu muzeyga borishga arziydi.`,
+`appear|əˈpɪə|v|paydo bo'lmoq|A rainbow *appeared* after the rain.|Yomg'irdan keyin kamalak paydo bo'ldi.
+base|beɪs|n|asos, pastki qism|The *base* of the lamp is broken.|Chiroqning tagi singan.
+brain|breɪn|n|miya|Fish is good for your *brain*.|Baliq miyangiz uchun foydali.
+career|kəˈrɪə|n|kasb yo'li, karyera|She started her *career* as a teacher.|U karyerasini o'qituvchilikdan boshlagan.
+clerk|klɑːk|n|kotib, idora xizmatchisi|The *clerk* gave me a form to fill in.|Xizmatchi menga to'ldirish uchun blanka berdi.
+effort|ˈefət|n|harakat, urinish|Learning a language takes *effort*.|Til o'rganish harakat talab qiladi.
+enter|ˈentə|v|kirmoq|Please knock before you *enter*.|Kirishdan oldin taqillating.
+excellent|ˈeksələnt|adj|a'lo, ajoyib|Your homework is *excellent*.|Uy vazifangiz a'lo.
+hero|ˈhɪərəʊ|n|qahramon|The firefighter is a *hero*.|Bu o't o'chiruvchi qahramon.
+hurry|ˈhʌri|v|shoshilmoq|*Hurry*, the bus is leaving!|Shoshiling, avtobus ketyapti!
+inform|ɪnˈfɔːm|v|xabar bermoq|Please *inform* us if you can't come.|Kela olmasangiz, bizga xabar bering.
+later|ˈleɪtə|adv|keyinroq|I will call you *later*.|Sizga keyinroq qo'ng'iroq qilaman.
+leave|liːv|v|ketmoq; qoldirmoq|We *leave* home at eight.|Uydan soat sakkizda chiqamiz.|left – left
+locate|ləʊˈkeɪt|v|joyini aniqlamoq|I can't *locate* the street on the map.|Xaritadan bu ko'chani topa olmayapman.
+nurse|nɜːs|n|hamshira|The *nurse* gave me some water.|Hamshira menga suv berdi.
+operation|ˌɒpəˈreɪʃn|n|operatsiya, amal|His *operation* took three hours.|Uning operatsiyasi uch soat davom etdi.
+pain|peɪn|n|og'riq|I have a *pain* in my back.|Belimda og'riq bor.
+refuse|rɪˈfjuːz|v|rad etmoq|He *refused* to answer my question.|U savolimga javob berishni rad etdi.
+though|ðəʊ|oth|garchi|*Though* it was cold, we went out.|Garchi sovuq bo'lsa ham, tashqariga chiqdik.
+various|ˈveəriəs|adj|turli, har xil|The shop sells *various* kinds of tea.|Do'konda har xil choy sotiladi.`,
+`actual|ˈæktʃuəl|adj|haqiqiy, amaldagi|The *actual* cost was much higher.|Haqiqiy narxi ancha yuqori chiqdi.
+amaze|əˈmeɪz|v|hayratga solmoq|The size of the building *amazed* us.|Binoning kattaligi bizni hayratga soldi.
+charge|tʃɑːdʒ|n|to'lov, haq|There is no *charge* for the bread.|Non uchun haq olinmaydi.
+comfort|ˈkʌmfət|v|tasalli bermoq|She *comforted* the crying child.|U yig'layotgan bolaga tasalli berdi.
+contact|ˈkɒntækt|v|bog'lanmoq|You can *contact* me by email.|Men bilan elektron pochta orqali bog'lanishingiz mumkin.
+customer|ˈkʌstəmə|n|xaridor, mijoz|The shop was full of *customers*.|Do'kon xaridorlarga to'la edi.
+deliver|dɪˈlɪvə|v|yetkazib bermoq|They *deliver* pizza in thirty minutes.|Ular pitsani o'ttiz daqiqada yetkazib beradi.
+earn|ɜːn|v|ishlab topmoq|He *earns* good money as a driver.|U haydovchilik qilib yaxshi pul topadi.
+gate|ɡeɪt|n|darvoza|Please close the garden *gate*.|Iltimos, bog' darvozasini yoping.
+include|ɪnˈkluːd|v|o'z ichiga olmoq|The price *includes* breakfast.|Narxga nonushta ham kiradi.
+manage|ˈmænɪdʒ|v|boshqarmoq; uddalamoq|She *manages* a small hotel.|U kichik mehmonxonani boshqaradi.
+mystery|ˈmɪstəri|n|sir, jumboq|How he escaped is a *mystery*.|U qanday qochgani jumboq.
+occur|əˈkɜː|v|yuz bermoq|The accident *occurred* at midnight.|Avariya yarim tunda yuz berdi.
+opposite|ˈɒpəzɪt|n|qarama-qarshi narsa, aksi|"Hot" is the *opposite* of "cold".|"Issiq" "sovuq"ning aksi.
+plate|pleɪt|n|likopcha, tarelka|Put the *plates* on the table.|Tarelkalarni stolga qo'ying.
+receive|rɪˈsiːv|v|olmoq, qabul qilib olmoq|I *received* your letter yesterday.|Xatingizni kecha oldim.
+reward|rɪˈwɔːd|n|mukofot|He got a *reward* for finding the dog.|Itni topgani uchun u mukofot oldi.
+set|set|v|qo'ymoq, o'rnatmoq|I *set* my alarm for six.|Budilnigimni oltiga qo'ydim.|set – set
+steal|stiːl|v|o'g'irlamoq|Someone *stole* my bicycle.|Kimdir velosipedimni o'g'irladi.|stole – stolen
+thief|θiːf|n|o'g'ri|The *thief* ran away with her bag.|O'g'ri uning sumkasini olib qochdi.|ko'pligi: thieves`,
+`advance|ədˈvɑːns|v|oldinga siljimoq|The soldiers *advanced* slowly.|Askarlar sekin oldinga siljidi.
+athlete|ˈæθliːt|n|sportchi, atlet|The *athlete* trains six hours a day.|Sportchi kuniga olti soat mashq qiladi.
+average|ˈævərɪdʒ|adj|o'rtacha|The *average* age in our class is sixteen.|Sinfimizda o'rtacha yosh o'n olti.
+behavior|bɪˈheɪvjə|n|xulq-atvor|His *behavior* at school is good.|Uning maktabdagi xulqi yaxshi.|Britancha yozilishi: behaviour
+behind|bɪˈhaɪnd|prep|orqasida|The cat is *behind* the sofa.|Mushuk divan orqasida.
+course|kɔːs|n|kurs|I am taking a computer *course*.|Kompyuter kursida o'qiyapman.
+lower|ˈləʊə|v|pasaytirmoq|Please *lower* your voice.|Iltimos, ovozingizni pasaytiring.
+match|mætʃ|v|mos kelmoq|Your shoes *match* your bag.|Tuflingiz sumkangizga mos.
+member|ˈmembə|n|a'zo|She is a *member* of our chess club.|U shaxmat to'garagimiz a'zosi.
+mental|ˈmentl|adj|aqliy, ruhiy|Chess is good *mental* exercise.|Shaxmat yaxshi aqliy mashq.
+passenger|ˈpæsɪndʒə|n|yo'lovchi|All *passengers* must wear a seat belt.|Barcha yo'lovchilar kamar taqishi shart.
+personality|ˌpɜːsəˈnæləti|n|shaxsiyat, xarakter|She has a warm *personality*.|Uning xarakteri samimiy.
+poem|ˈpəʊɪm|n|she'r|We learned a short *poem* by heart.|Qisqa she'rni yod oldik.
+pole|pəʊl|n|ustun, xoda|The flag is on a tall *pole*.|Bayroq baland ustunda turibdi.
+remove|rɪˈmuːv|v|olib tashlamoq|*Remove* your shoes at the door.|Oyoq kiyimingizni eshik oldida yeching.
+safety|ˈseɪfti|n|xavfsizlik|*Safety* is more important than speed.|Xavfsizlik tezlikdan muhimroq.
+shoot|ʃuːt|v|otmoq (quroldan)|The hunter *shot* a duck.|Ovchi o'rdakni otdi.|shot – shot
+sound|saʊnd|v|eshitilmoq, tuyulmoq|Your plan *sounds* good.|Rejangiz yaxshi ko'rinadi.
+swim|swɪm|v|suzmoq|Can you *swim* across this river?|Bu daryoni suzib o'ta olasizmi?|swam – swum
+web|web|n|o'rgimchak to'ri|A fly is caught in the spider's *web*.|Pashsha o'rgimchak to'riga ilinib qolibdi.`,
+`block|blɒk|n|bo'lak (tosh, yog'och)|The wall is made of stone *blocks*.|Devor tosh bo'laklaridan qurilgan.
+cheer|tʃɪə|v|olqishlamoq|The fans *cheered* when he scored.|U gol urganda muxlislar olqishladi.
+complex|ˈkɒmpleks|adj|murakkab|This is a *complex* problem.|Bu murakkab muammo.
+critic|ˈkrɪtɪk|n|tanqidchi|The *critic* didn't like the new film.|Tanqidchiga yangi film yoqmadi.
+event|ɪˈvent|n|voqea, tadbir|The wedding was a big *event* in the village.|To'y qishloqda katta voqea bo'ldi.
+exercise|ˈeksəsaɪz|v|jismoniy mashq qilmoq|I *exercise* for twenty minutes every day.|Har kuni yigirma daqiqa mashq qilaman.
+fit|fɪt|v|loyiq kelmoq, sig'moq|These jeans don't *fit* me.|Bu jinsi menga loyiq emas.
+friendship|ˈfrendʃɪp|n|do'stlik|Our *friendship* began at school.|Do'stligimiz maktabda boshlangan.
+guide|ɡaɪd|n|yo'l boshlovchi, gid|Our *guide* told us about the city.|Gidimiz shahar haqida so'zlab berdi.
+lack|læk|n|yetishmaslik|There is a *lack* of water in the desert.|Cho'lda suv yetishmaydi.
+passage|ˈpæsɪdʒ|n|yo'lak; parcha (matn)|A dark *passage* leads to the garden.|Qorong'i yo'lak bog'ga olib boradi.
+perform|pəˈfɔːm|v|ijro etmoq, bajarmoq|The band *performed* three new songs.|Guruh uchta yangi qo'shiq ijro etdi.
+pressure|ˈpreʃə|n|bosim|Check the *pressure* in your tyres.|G'ildiraklaringizdagi bosimni tekshiring.
+probable|ˈprɒbəbl|adj|ehtimoliy|Rain is *probable* this evening.|Bugun kechqurun yomg'ir ehtimoli bor.
+public|ˈpʌblɪk|adj|jamoat, ommaviy|I go to work by *public* transport.|Ishga jamoat transportida boraman.
+strike|straɪk|v|urmoq|The clock *struck* twelve.|Soat o'n ikkiga zang urdi.|struck – struck
+support|səˈpɔːt|v|qo'llab-quvvatlamoq|My family always *supports* me.|Oilam meni doim qo'llab-quvvatlaydi.
+task|tɑːsk|n|vazifa|This *task* is easy for you.|Bu vazifa siz uchun oson.
+term|tɜːm|n|atama; muddat|Do you know this medical *term*?|Bu tibbiy atamani bilasizmi?
+unite|juˈnaɪt|v|birlashmoq, birlashtirmoq|The two teams *united* into one.|Ikki jamoa bittaga birlashdi.`,
+`associate|əˈsəʊʃieɪt|v|bog'lamoq (fikran)|I *associate* summer with watermelons.|Yoz deganda ko'z oldimga tarvuz keladi.
+environment|ɪnˈvaɪrənmənt|n|atrof-muhit|We must protect the *environment*.|Atrof-muhitni himoya qilishimiz kerak.
+factory|ˈfæktri|n|zavod, fabrika|My uncle works in a car *factory*.|Amakim avtomobil zavodida ishlaydi.
+feature|ˈfiːtʃə|n|xususiyat, jihat|The best *feature* of this phone is its camera.|Bu telefonning eng yaxshi jihati kamerasi.
+instance|ˈɪnstəns|n|misol, holat|I like fruit, for *instance*, apples and pears.|Mevani yaxshi ko'raman, masalan, olma va nokni.
+involve|ɪnˈvɒlv|v|o'z ichiga olmoq, jalb qilmoq|My job *involves* a lot of travel.|Ishim ko'p safar qilishni talab etadi.
+medicine|ˈmedsn|n|dori|Take this *medicine* after meals.|Bu dorini ovqatdan keyin iching.
+mix|mɪks|n|aralashma|The city is a *mix* of old and new.|Shahar eski va yangining aralashmasi.
+organize|ˈɔːɡənaɪz|v|tashkil qilmoq|We *organized* a football match.|Futbol o'yini tashkil qildik.
+period|ˈpɪəriəd|n|davr|It was a happy *period* of my life.|Bu hayotimning baxtli davri edi.
+populate|ˈpɒpjuleɪt|v|aholi bo'lib yashamoq|Farmers *populate* this quiet valley.|Bu sokin vodiyda dehqonlar yashaydi.
+produce|prəˈdjuːs|v|ishlab chiqarmoq|This factory *produces* shoes.|Bu fabrika poyabzal ishlab chiqaradi.
+range|reɪndʒ|n|turlar qatori, doira|The shop has a wide *range* of books.|Do'konda turli-tuman kitoblar bor.
+recognize|ˈrekəɡnaɪz|v|tanimoq|I didn't *recognize* you with short hair.|Kalta sochda sizni tanimadim.
+regular|ˈreɡjələ|adj|muntazam, odatdagi|*Regular* practice brings results.|Muntazam mashq natija beradi.
+sign|saɪn|n|belgi|The *sign* says "No parking".|Belgida "To'xtash taqiqlangan" deb yozilgan.
+tip|tɪp|n|uch; maslahat|He touched it with the *tip* of his finger.|U barmog'ining uchi bilan tegdi.
+tradition|trəˈdɪʃn|n|an'ana|It is a *tradition* to drink green tea here.|Bu yerda ko'k choy ichish an'ana.
+trash|træʃ|n|axlat|Please take out the *trash*.|Iltimos, axlatni olib chiqing.|Britancha: rubbish
+wide|waɪd|adj|keng|The river is very *wide* here.|Daryo bu yerda juda keng.`,
+`advice|ədˈvaɪs|n|maslahat|Let me give you some *advice*.|Sizga maslahat beray.
+along|əˈlɒŋ|prep|bo'ylab|We drove *along* the coast.|Sohil bo'ylab mashinada yurdik.
+attention|əˈtenʃn|n|e'tibor|Pay *attention* to the road signs.|Yo'l belgilariga e'tibor bering.
+attract|əˈtrækt|v|jalb qilmoq|Samarkand *attracts* many tourists.|Samarqand ko'p sayyohlarni jalb qiladi.
+climb|klaɪm|v|tirmashib chiqmoq|The cat *climbed* the tree.|Mushuk daraxtga chiqib ketdi.
+drop|drɒp|v|tushirib yubormoq|She *dropped* her phone on the floor.|U telefonini yerga tushirib yubordi.
+final|ˈfaɪnl|adj|oxirgi, yakuniy|This is my *final* answer.|Bu mening oxirgi javobim.
+further|ˈfɜːðə|adj|qo'shimcha, keyingi|Call this number for *further* information.|Qo'shimcha ma'lumot uchun shu raqamga qo'ng'iroq qiling.
+imply|ɪmˈplaɪ|v|shama qilmoq, nazarda tutmoq|Are you *implying* that I am lazy?|Meni dangasa demoqchimisiz?
+maintain|meɪnˈteɪn|v|saqlab turmoq|It is hard to *maintain* a big garden.|Katta bog'ni tutib turish qiyin.
+neither|ˈnaɪðə|adv|ham ... emas|I don't smoke, and *neither* does my brother.|Men chekmayman, akam ham chekmaydi.
+otherwise|ˈʌðəwaɪz|adv|aks holda|Take a map, *otherwise* you will get lost.|Xarita oling, aks holda adashib qolasiz.
+physical|ˈfɪzɪkl|adj|jismoniy|Farming is hard *physical* work.|Dehqonchilik og'ir jismoniy mehnat.
+prove|pruːv|v|isbotlamoq|Can you *prove* that you were at home?|Uyda bo'lganingizni isbotlay olasizmi?
+react|riˈækt|v|munosabat bildirmoq|How did she *react* to the news?|U bu xabarni qanday qabul qildi?
+ride|raɪd|v|minmoq|I *ride* my bike to school.|Maktabga velosipedda boraman.|rode – ridden
+situated|ˈsɪtʃueɪtɪd|adj|joylashgan|The hotel is *situated* near the park.|Mehmonxona park yaqinida joylashgan.
+society|səˈsaɪəti|n|jamiyat|Every *society* has its own rules.|Har bir jamiyatning o'z qoidalari bor.
+standard|ˈstændəd|n|me'yor, standart|The *standard* of teaching here is high.|Bu yerda o'qitish darajasi yuqori.
+suggest|səˈdʒest|v|taklif qilmoq|I *suggest* that we take a taxi.|Taksida ketishni taklif qilaman.`,
+`actually|ˈæktʃuəli|adv|aslida|He looks young, but *actually* he is fifty.|U yosh ko'rinadi, aslida esa ellik yoshda.
+bite|baɪt|n|tishlam; tishlagan joy|Can I have a *bite* of your apple?|Olmangizdan bir tishlasam bo'ladimi?
+coast|kəʊst|n|dengiz sohili|They have a house on the *coast*.|Ularning dengiz sohilida uyi bor.
+deal|diːl|n|kelishuv, bitim|We made a *deal* with the seller.|Sotuvchi bilan kelishdik.
+desert|ˈdezət|n|cho'l, sahro|Camels can live in the *desert*.|Tuyalar cho'lda yashay oladi.
+earthquake|ˈɜːθkweɪk|n|zilzila|The *earthquake* destroyed many homes.|Zilzila ko'p uylarni vayron qildi.
+effective|ɪˈfektɪv|adj|samarali|This is an *effective* way to learn words.|Bu so'z o'rganishning samarali usuli.
+examine|ɪɡˈzæmɪn|v|ko'zdan kechirmoq, tekshirmoq|The doctor *examined* my eyes.|Shifokor ko'zlarimni tekshirdi.
+false|fɔːls|adj|yolg'on, noto'g'ri|He gave the police a *false* name.|U politsiyaga yolg'on ism aytdi.
+gift|ɡɪft|n|sovg'a|Thank you for the lovely *gift*.|Ajoyib sovg'a uchun rahmat.
+hunger|ˈhʌŋɡə|n|ochlik|The baby cried from *hunger*.|Chaqaloq ochlikdan yig'ladi.
+imagine|ɪˈmædʒɪn|v|tasavvur qilmoq|*Imagine* a world without phones.|Telefonsiz dunyoni tasavvur qiling.
+journey|ˈdʒɜːni|n|safar, yo'l|The *journey* took nine hours.|Safar to'qqiz soat davom etdi.
+puzzle|ˈpʌzl|n|boshqotirma|My son loves *puzzles*.|O'g'lim boshqotirmalarni yaxshi ko'radi.
+quite|kwaɪt|adv|ancha, xiyla|It is *quite* cold this morning.|Bugun ertalab ancha sovuq.
+rather|ˈrɑːðə|adv|ancha, birmuncha|This soup is *rather* salty.|Bu sho'rva birmuncha sho'r.
+specific|spəˈsɪfɪk|adj|aniq, muayyan|Do you need a *specific* size?|Sizga aniq bir o'lcham kerakmi?
+tour|tʊə|n|sayohat, ekskursiya|We took a *tour* of the old town.|Eski shahar bo'ylab ekskursiya qildik.
+trip|trɪp|n|sayohat, qisqa safar|How was your *trip* to Tashkent?|Toshkentga safaringiz qanday o'tdi?
+value|ˈvæljuː|n|qiymat, qadr|The *value* of this ring is high.|Bu uzukning qiymati baland.`,
+`band|bænd|n|musiqa guruhi|My brother plays in a *band*.|Akam musiqa guruhida chaladi.
+barely|ˈbeəli|adv|zo'rg'a, arang|I could *barely* hear him.|Uni zo'rg'a eshitdim.
+boring|ˈbɔːrɪŋ|adj|zerikarli|The lecture was long and *boring*.|Ma'ruza uzun va zerikarli edi.
+cancel|ˈkænsl|v|bekor qilmoq|They *cancelled* the match because of rain.|Yomg'ir tufayli o'yinni bekor qilishdi.
+driveway|ˈdraɪvweɪ|n|uy oldidagi mashina yo'li|He parked his car in the *driveway*.|U mashinasini uy oldidagi yo'lakka qo'ydi.
+garbage|ˈɡɑːbɪdʒ|n|axlat, chiqindi|The street was full of *garbage*.|Ko'cha axlatga to'la edi.
+instrument|ˈɪnstrəmənt|n|cholg'u asbobi; asbob|The dutar is a musical *instrument*.|Dutor cholg'u asbobidir.
+list|lɪst|n|ro'yxat|Write a shopping *list*.|Xarid ro'yxatini yozing.
+magic|ˈmædʒɪk|n|sehr, sehrgarlik|Children love stories about *magic*.|Bolalar sehr haqidagi hikoyalarni yaxshi ko'radi.
+message|ˈmesɪdʒ|n|xabar|I sent you a *message* this morning.|Bugun ertalab sizga xabar yubordim.
+notice|ˈnəʊtɪs|v|payqamoq|Did you *notice* her new glasses?|Uning yangi ko'zoynagini payqadingizmi?
+own|əʊn|v|ega bo'lmoq|They *own* two shops in the city.|Shaharda ularning ikkita do'koni bor.
+predict|prɪˈdɪkt|v|bashorat qilmoq|Nobody can *predict* the future.|Kelajakni hech kim bashorat qila olmaydi.
+professor|prəˈfesə|n|professor|Our *professor* speaks four languages.|Professorimiz to'rt tilda gapiradi.
+rush|rʌʃ|v|shoshilmoq, otilmoq|Everyone *rushed* to the exit.|Hamma chiqish eshigiga otildi.
+schedule|ˈʃedjuːl|n|jadval, reja|My *schedule* is full this week.|Bu hafta jadvalim to'la.
+share|ʃeə|v|bo'lishmoq|She *shared* her lunch with me.|U tushligini men bilan bo'lishdi.
+stage|steɪdʒ|n|sahna; bosqich|The singer walked onto the *stage*.|Qo'shiqchi sahnaga chiqdi.
+storm|stɔːm|n|bo'ron|The *storm* lasted two days.|Bo'ron ikki kun davom etdi.
+within|wɪˈðɪn|prep|ichida, mobaynida|You will get an answer *within* a week.|Bir hafta ichida javob olasiz.`,
+`advertise|ˈædvətaɪz|v|reklama qilmoq|They *advertise* their shop on Telegram.|Ular do'konini Telegramda reklama qiladi.
+assign|əˈsaɪn|v|topshirmoq, tayinlamoq|The teacher *assigned* us two pages.|O'qituvchi bizga ikki bet topshirdi.
+audience|ˈɔːdiəns|n|tomoshabinlar|The *audience* clapped for five minutes.|Tomoshabinlar besh daqiqa qarsak chaldi.
+breakfast|ˈbrekfəst|n|nonushta|I had eggs for *breakfast*.|Nonushtaga tuxum yedim.
+competition|ˌkɒmpəˈtɪʃn|n|musobaqa, tanlov|He won a chess *competition*.|U shaxmat musobaqasida g'olib bo'ldi.
+cool|kuːl|adj|salqin|It is *cool* under the trees.|Daraxtlar ostida salqin.
+gain|ɡeɪn|v|orttirmoq, qo'lga kiritmoq|You will *gain* useful skills here.|Bu yerda foydali ko'nikmalar orttirasiz.
+importance|ɪmˈpɔːtns|n|ahamiyat|We talked about the *importance* of sleep.|Uyquning ahamiyati haqida gaplashdik.
+knowledge|ˈnɒlɪdʒ|n|bilim|Her *knowledge* of history is amazing.|Uning tarix bo'yicha bilimi hayratlanarli.
+major|ˈmeɪdʒə|adj|yirik, asosiy|Traffic is a *major* problem in big cities.|Tirbandlik katta shaharlarda asosiy muammo.
+mean|miːn|adj|yomon, bag'ritosh|Don't be *mean* to your little sister.|Singlingga yomon munosabatda bo'lma.
+prefer|prɪˈfɜː|v|afzal ko'rmoq|I *prefer* tea to coffee.|Choyni qahvadan afzal ko'raman.
+president|ˈprezɪdənt|n|prezident|The *president* visited our region.|Prezident viloyatimizga tashrif buyurdi.
+progress|ˈprəʊɡres|n|o'sish, taraqqiyot|You have made great *progress* in English.|Ingliz tilida katta o'sishga erishdingiz.
+respect|rɪˈspekt|n|hurmat|We show *respect* to older people.|Biz kattalarga hurmat ko'rsatamiz.
+rich|rɪtʃ|adj|boy|He is *rich*, but he lives simply.|U boy, lekin oddiy yashaydi.
+skill|skɪl|n|ko'nikma, mahorat|Cooking is a useful *skill*.|Ovqat pishirish foydali ko'nikma.
+somehow|ˈsʌmhaʊ|adv|qandaydir yo'l bilan, amallab|We will *somehow* find the money.|Pulni amallab topamiz.
+strength|streŋθ|n|kuch|He doesn't have the *strength* to walk.|Uning yurishga kuchi yo'q.
+vote|vəʊt|v|ovoz bermoq|People *vote* for a new president today.|Bugun odamlar yangi prezident uchun ovoz beradi.`,
+`above|əˈbʌv|prep|tepasida, yuqorisida|There is a clock *above* the door.|Eshik tepasida soat bor.
+ahead|əˈhed|adv|oldinda|The road *ahead* is closed.|Oldinda yo'l yopiq.
+amount|əˈmaʊnt|n|miqdor|Add a small *amount* of salt.|Oz miqdorda tuz qo'shing.
+belief|bɪˈliːf|n|ishonch, e'tiqod|It is my *belief* that people are good.|Odamlar yaxshi ekaniga ishonaman.
+center|ˈsentə|n|markaz|The bank is in the *center* of town.|Bank shahar markazida.|Britancha yozilishi: centre
+common|ˈkɒmən|adj|keng tarqalgan, umumiy|Aziz is a *common* name here.|Aziz bu yerda keng tarqalgan ism.
+cost|kɒst|v|(falon pul) turmoq|How much does this shirt *cost*?|Bu ko'ylak qancha turadi?|cost – cost
+demonstrate|ˈdemənstreɪt|v|ko'rsatib bermoq|He *demonstrated* how to use the machine.|U mashinani qanday ishlatishni ko'rsatib berdi.
+different|ˈdɪfrənt|adj|boshqacha, turli|The twins are very *different*.|Egizaklar bir-biridan juda farq qiladi.
+evidence|ˈevɪdəns|n|dalil, isbot|There is no *evidence* against him.|Unga qarshi dalil yo'q.
+honesty|ˈɒnəsti|n|halollik|I like her because of her *honesty*.|Uni halolligi uchun yoqtiraman.
+idiom|ˈɪdiəm|n|ibora, idioma|This *idiom* is hard to translate.|Bu iborani tarjima qilish qiyin.
+independent|ˌɪndɪˈpendənt|adj|mustaqil|Uzbekistan became *independent* in 1991.|O'zbekiston 1991-yilda mustaqil bo'ldi.
+inside|ˌɪnˈsaɪd|n|ichki tomon|The *inside* of the box is red.|Qutining ichi qizil.
+master|ˈmɑːstə|n|usta|He is a *master* of his craft.|U o'z ishining ustasi.
+memory|ˈmeməri|n|xotira|My grandmother has a good *memory*.|Buvimning xotirasi yaxshi.
+proper|ˈprɒpə|adj|to'g'ri, munosib|You need *proper* shoes for the mountains.|Tog' uchun munosib poyabzal kerak.
+scan|skæn|v|ko'z yugurtirmoq|She *scanned* the page for her name.|U ismini topish uchun sahifaga ko'z yugurtirdi.
+section|ˈsekʃn|n|bo'lim|The children's *section* is upstairs.|Bolalar bo'limi yuqori qavatda.
+surface|ˈsɜːfɪs|n|yuza, sirt|Leaves were floating on the *surface* of the water.|Suv yuzasida barglar suzib yurardi.`
+].map((t,i)=>{const ws=parse(t);return{n:i+1,name:`Essential 1, Unit ${i+1}`,ws}})};
+
 
 /* ---------- Android app: the shell passes bar sizes and the back button, and offers the phone's own voice ---------- */
 const NAT=(()=>{try{return window.YodlaNative||null}catch(e){return null}})();
@@ -361,6 +972,8 @@ const C=window.claude&&window.claude.use?window.claude:null;
 /* ---------- words ---------- */
 const words=()=>[...S.m.values()].filter(o=>o.kind==='w');
 const deckOf=w=>w.deck||'Boshqa';
+const UN=new Map(BOOK.units.map(u=>{u.set=new Set(u.ws.map(w=>nEn(w.en)));return[u.name,u]}));
+const inD=d=>{const u=UN.get(d);return u?w=>u.set.has(nEn(w.en)):w=>deckOf(w)===d};
 const topics=()=>[...S.m.values()].filter(o=>o.kind==='t'&&o.name);
 const canon=n=>{n=String(n||'').trim();const l=nUz(n);return decks().find(d=>nUz(d)===l)||n};
 const decks=()=>[...new Set([...topics().map(t=>t.name),...words().map(deckOf)])].sort((a,b)=>a.localeCompare(b,'uz',{numeric:true}));
@@ -376,7 +989,7 @@ function grade(id,ok){const w=S.m.get(id);if(!w)return;const o={...w},fresh=!o.s
  if(can||!ok){const d=new Date();d.setHours(0,0,0,0);d.setDate(d.getDate()+IV[o.box]);o.due=d.getTime()}
  put(o);const st=stats(),k=dk(),d=dayOf(k),days={...st.days,[k]:{n:d.n+1,ok:d.ok+(ok?1:0),nw:d.nw+(fresh?1:0)}};Object.keys(days).sort().slice(0,-120).forEach(x=>delete days[x]);put({...st,days})}
 function streak(){let n=0,i=dayOf(dk()).n?0:1;while(dayOf(dk(back(i))).n){n++;i++}return n}
-function plan(deck){let a=words();if(deck)a=a.filter(w=>deckOf(w)===deck);const all=a.filter(dueW).sort((x,y)=>x.due-y.due),due=all.slice(0,cfg.dueN);
+function plan(deck){let a=words();if(deck)a=a.filter(inD(deck));const all=a.filter(dueW).sort((x,y)=>x.due-y.due),due=all.slice(0,cfg.dueN);
  const left=deck?cfg.newN:Math.max(0,cfg.newN-dayOf(dk()).nw);return{due,more:all.length-due.length,nw:a.filter(w=>!w.seen).sort((x,y)=>x.ts-y.ts).slice(0,left),rest:a.filter(w=>!w.seen).length}}
 
 /* ---------- sound ---------- */
@@ -442,8 +1055,8 @@ async function enrich(){if(eb||!AI)return;eb=true;while(eq.size){const ids=[...e
   ids.forEach(i=>eq.delete(i));sched()}eb=false}
 
 /* ---------- home ---------- */
-const VI=['bugun','sozlar','qoshish','natija'];
-function route(){const h=location.hash.slice(1),v=VI.includes(h)?h:'bugun';VI.forEach(x=>$('#v-'+x).hidden=x!==v);$$('nav a').forEach(a=>{const on=a.getAttribute('href')==='#'+v;a.classList.toggle('on',on);on?a.setAttribute('aria-current','page'):a.removeAttribute('aria-current')});if(v!=='sozlar'&&selM){selM=false;sel.clear()}scrollTo(0,0);sched()}
+const VI=['bugun','sozlar','qoshish','natija','kitob'];
+function route(){const h=location.hash.slice(1),v=VI.includes(h)?h:'bugun';VI.forEach(x=>$('#v-'+x).hidden=x!==v);$$('nav a').forEach(a=>{const on=a.getAttribute('href')==='#'+(v==='kitob'?'bugun':v);a.classList.toggle('on',on);on?a.setAttribute('aria-current','page'):a.removeAttribute('aria-current')});if(v!=='sozlar'&&selM){selM=false;sel.clear()}scrollTo(0,0);sched()}
 const go=v=>{location.hash='#'+v};addEventListener('hashchange',route);
 const ring=(v,p)=>`<span class="rg"><svg viewBox="0 0 46 46" aria-hidden="true"><circle cx="23" cy="23" r="20"/>${p>0?`<circle cx="23" cy="23" r="20" stroke-dasharray="${Math.min(1,p)*125.7} 126"/>`:''}</svg>${v}</span>`;
 let hTab=0,rTab=0;const lvOf=d=>(PACKS.find(k=>k.name===d)||{}).lvl;
@@ -457,12 +1070,22 @@ function home(){const ws=words(),p=plan(),n=p.due.length+p.nw.length,sk=streak()
   const day=`${n?`<div class="r2"><div>${ring(p.due.length,p.due.length/n)}<span><b>Takrorlash</b><small>oldin o'rgangan so'zlar</small></span></div><div>${ring(p.nw.length,p.nw.length/n)}<span><b>Yangi</b><small>birinchi marta ko'rasiz</small></span></div></div>`:''}${lexH(w,n?'':w.uz,!n,n?"Birinchi so'z":"Bo'sh vaqtda takrorlab qo'ying")}${n?'':'<div style="height:18px"></div>'}${n?`<button class="btn big full" data-act="lesson">${ico('play')}Darsni boshlash</button>`:`<div class="${p.rest?'two':''}">${p.rest?`<button class="btn" data-act="extra">Yana ${Math.min(5,p.rest)} ta yangi so'z</button>`:''}<button class="btn ${p.rest?'lt':'full'}" data-act="free">Erkin mashq</button></div>`}<button class="q" data-act="why">Reja qanday tuziladi?</button>`;
   const sum=wk.reduce((a,x)=>a+x.n,0),week=`<p style="margin-bottom:12px">${sum?`So'nggi 7 kunda <b>${sum} ta</b> savolga javob berdingiz`:"Bu hafta hali dars qilmadingiz"}</p><div class="wk">${wk.map(x=>`<div class="${x.n?'d':''} ${x.i?'':'t'}">${x.n||''}<i style="height:${Math.round(x.n/mx*112)}px"></i>${x.l}</div>`).join('')}</div>`;
   H.innerHTML=`<h1>${n?`Bugun ${n} ta so'z kutyapti`:'Bugungi dars tugadi'}</h1>${n?'':`<p class="sub">${td.n} ta javobdan ${td.ok} tasi to'g'ri. Ertaga yangi dars tayyor bo'ladi.</p>`}${fold('ht',[['Bugungi reja',''],['Hafta','']],hTab,hTab?week:day)}`}
- const ds=decks(),left=PACKS.filter(k=>!ds.includes(k.name));
+ const ds=decks().filter(d=>!UN.has(d)),left=PACKS.filter(k=>!ds.includes(k.name));
  const inf=ds.map(d=>{const a=ws.filter(w=>deckOf(w)===d);return{d,a,q:a.filter(dueW).length,nw:a.filter(w=>!w.seen).length}}).sort((x,y)=>(y.q>0)-(x.q>0));
- $('#decks').innerHTML=(`<div class="sech"><h2>Mavzularim <b>${ds.length}</b></h2>${ws.length?'<button class="lnk" data-act="free">Erkin mashq</button>':''}</div><ul class="dcs">${inf.map(({d,a,q,nw})=>`<li class="${q?'now':''}"><button class="dc" data-deck="${esc(d)}"><span class="tile">${lvOf(d)||ico('book')}</span><span><span class="nm">${esc(d)}</span><small>${a.length?`${a.length} ta so'z`:"Hali so'z yo'q"}</small></span><span><span class="tr"><i style="width:${prc(a)}%"></i></span><span class="bt">${q?`${q} ta takrorlash`:nw?`${nw} ta yangi so'z`:a.length?`${prc(a)}% yodlandi`:"So'z qo'shing"}</span></span></button>${a.length?`<button class="ic go" data-dgo="${esc(d)}" aria-label="${esc(d)} mavzusini yodlash">${ico('play')}</button>`:`<button class="ic go" data-tadd="${esc(d)}" aria-label="${esc(d)} mavzusiga so'z qo'shish">${ico('plus')}</button>`}</li>`).join('')}<li class="nt"><button data-act="tnew"><span class="tile">${ico('plus')}</span><b>Yangi mavzu</b></button></li></ul>`)
+ $('#decks').innerHTML=bookC()+(`<div class="sech"><h2>Mavzularim <b>${ds.length}</b></h2>${ws.length?'<button class="lnk" data-act="free">Erkin mashq</button>':''}</div><ul class="dcs">${inf.map(({d,a,q,nw})=>`<li class="${q?'now':''}"><button class="dc" data-deck="${esc(d)}"><span class="tile">${lvOf(d)||ico('book')}</span><span><span class="nm">${esc(d)}</span><small>${a.length?`${a.length} ta so'z`:"Hali so'z yo'q"}</small></span><span><span class="tr"><i style="width:${prc(a)}%"></i></span><span class="bt">${q?`${q} ta takrorlash`:nw?`${nw} ta yangi so'z`:a.length?`${prc(a)}% yodlandi`:"So'z qo'shing"}</span></span></button>${a.length?`<button class="ic go" data-dgo="${esc(d)}" aria-label="${esc(d)} mavzusini yodlash">${ico('play')}</button>`:`<button class="ic go" data-tadd="${esc(d)}" aria-label="${esc(d)} mavzusiga so'z qo'shish">${ico('plus')}</button>`}</li>`).join('')}<li class="nt"><button data-act="tnew"><span class="tile">${ico('plus')}</span><b>Yangi mavzu</b></button></li></ul>`)
  +(left.length?`<div class="sech"><h2>Tayyor mavzular <b>${left.length}</b></h2>${ds.length&&left.length>3?`<button class="lnk" data-act="allpacks">Hammasi</button>`:''}</div><ul class="rows cards">${left.slice(0,ds.length?3:10).map(packH).join('')}</ul>`:'')}
 const packH=k=>{const has=k.ws.every(w=>dup(w.en));return`<li><span class="tile">${k.lvl}</span><div class="pk"><b>${esc(k.name)}</b><small lang="en">${k.ws.slice(0,4).map(w=>esc(w.en)).join(', ')}…</small></div><button class="btn ${has?'lt':'ac'}" data-pack="${esc(k.name)}" ${has?'disabled':''} aria-label="${esc(k.name)} mavzusini qo'shish">${has?"Qo'shilgan":"Qo'shish"}</button></li>`};
 function addPack(name){const k=PACKS.find(x=>x.name===name);if(!k)return;let n=0;k.ws.forEach((w,i)=>{if(!dup(w.en)){put({...mk({...w,deck:k.name}),ts:Date.now()+i});n++}});toast(`${n} ta so'z qo'shildi`)}
+
+/* ---------- book ---------- */
+const ust=u=>{const m=ust.m||(ust.m=new Map(words().map(w=>[nEn(w.en),w])));const a=u.ws.map(w=>m.get(nEn(w.en))),h=a.filter(Boolean);return{a,add:h.length,seen:h.filter(w=>w.seen).length,q:h.filter(dueW).length,p:Math.round(h.reduce((s,w)=>s+(w.box||0),0)/u.ws.length*20)}};
+const bst=()=>{ust.m=null;const l=BOOK.units.map(u=>({u,...ust(u)}));ust.m=null;return{l,p:Math.round(l.reduce((s,x)=>s+x.p,0)/l.length),seen:l.reduce((s,x)=>s+x.seen,0),cur:l.find(x=>x.seen<x.u.ws.length)}};
+function bookC(){const b=bst();return`<div class="sech"><h2>Kitob bo'yicha</h2></div><button class="bkc" data-act="book"><span class="tile">${ico('book')}</span><span><b>${BOOK.name}</b><small>${b.seen?`${b.seen}/600 ta so'z boshlandi${b.cur?`, navbatda Unit ${b.cur.u.n}`:''}`:"30 ta unit, 600 ta so'z"}</small><span class="tr"><i style="width:${b.p}%"></i></span></span><strong>${b.p}%</strong></button>`}
+function book(){const b=bst();$('#bkH').innerHTML=`<div class="fbody bkh"><strong>${b.p}%</strong><span><b>yodlandi</b><small>600 ta so'zdan ${b.seen} tasi boshlangan</small></span><span class="tr"><i style="width:${b.p}%"></i></span></div>${b.cur?`<button class="btn big full" style="margin-top:12px" data-unit="${b.cur.u.n}">${ico('play')}Unit ${b.cur.u.n} ${b.cur.seen?'davomi':'dan boshlash'}</button>`:''}`;
+ $('#bkL').innerHTML=b.l.map(x=>`<li><button class="un" data-unit="${x.u.n}"><span class="tile ${x.p>=100?'fl':''}">${x.p>=100?ico('ok'):x.u.n}</span><span><b>Unit ${x.u.n}</b><small lang="en">${x.q?`<em>${x.q} ta takrorlash</em>`:x.seen?`<span lang="uz">${x.seen}/20 ta so'z boshlandi</span>`:x.u.ws.slice(0,3).map(w=>esc(w.en)).join(', ')+'…'}</small><span class="tr"><i style="width:${x.p}%"></i></span></span><strong>${x.p}%</strong></button></li>`).join('')}
+function unitH(n){const u=BOOK.units[n-1];ust.m=null;const x=ust(u);ust.m=null;const p=plan(u.name),k=p.due.length+p.nw.length,go=x.add<u.ws.length||k;
+ return`${shh(`Unit ${n}`)}<p class="sub2">${x.p}% yodlandi, 20 ta so'zdan ${x.seen} tasi boshlangan.</p><button class="btn big full" data-act="ugo" ${go?'':'disabled'}>${go?`${ico('play')}${x.seen?'Davom ettirish':'Yodlashni boshlash'}${x.add===u.ws.length?`, ${k} ta so'z`:''}`:"Bugunga so'z qolmadi"}</button>${x.add?`<button class="btn lt full" style="margin-top:10px" data-act="uex">Erkin mashq</button>`:''}<ul class="rows" style="margin-top:14px">${u.ws.map((w,i)=>{const m=x.a[i];return`<li><span class="wr"><span class="en" lang="en">${esc(w.en)}</span><span class="u">${esc(m?m.uz:w.uz)}</span>${m&&m.seen?`<span class="stg">${lv(m.box||0)}${LV[m.box||0]}</span>`:''}</span>${sayB(w.en)}</li>`}).join('')}</ul>`}
+function addUnit(u){u.ws.forEach((w,i)=>{if(!dup(w.en))put({...mk({...w,deck:u.name}),ts:Date.now()+i})})}
 
 /* ---------- list ---------- */
 let lim=80,fD='',selM=false;const sel=new Set();
@@ -534,13 +1157,13 @@ function setH(){const sg=(k,o)=>`<div class="seg">${o.map(([v,l])=>`<button data
 const EXD={choice:"To'rtta javobdan to'g'risini tanlaysiz.",card:"Ma'nosini eslaysiz, keyin kartani ag'darib tekshirasiz.",listen:"So'zni eshitib, ma'nosini topasiz. Karnayni ikkinchi marta bossangiz, sekinroq o'qiydi.",type:"Inglizchasini o'zingiz yozasiz.",build:"Aralash harflardan so'z yig'asiz.",match:"Inglizcha va o'zbekcha so'zlarni juftlaysiz.",blank:"Gapdagi bo'sh joyga mos so'zni tanlaysiz."};
 const EX=[['choice','Test','list'],['card','Kartochka','day'],['listen','Eshitish','ear'],['type','Yozish','pen'],['build',"Harf yig'ish",'abc'],['match','Juftlash','pair'],['blank',"Gap to'ldirish",'gap']];
 let SU={deck:'',st:'all',ids:null};
-const pool=()=>{let a=SU.ids?SU.ids.map(i=>S.m.get(i)).filter(Boolean):words().filter(w=>!SU.deck||deckOf(w)===SU.deck);a=a.filter({all:()=>true,new:w=>!w.seen,hard,star:w=>w.star}[SU.st]);return cfg.ex==='blank'?a.filter(w=>w.ex.some(exParts)):cfg.ex==='listen'?a.filter(w=>canSay(w.en)):a};
+const pool=()=>{let a=SU.ids?SU.ids.map(i=>S.m.get(i)).filter(Boolean):words().filter(SU.deck?inD(SU.deck):()=>true);a=a.filter({all:()=>true,new:w=>!w.seen,hard,star:w=>w.star}[SU.st]);return cfg.ex==='blank'?a.filter(w=>w.ex.some(exParts)):cfg.ex==='listen'?a.filter(w=>canSay(w.en)):a};
 const manage=`<div class="two" style="margin-top:10px"><button class="btn lt" data-act="dren">Nomini o'zgartirish</button><button class="btn dl" data-act="ddel">Mavzuni o'chirish</button></div>`;
-const topH=d=>{const p=plan(d),n=p.due.length+p.nw.length,c=words().filter(w=>deckOf(w)===d).length;return`${c?`<button class="btn big full" data-act="dlesson" ${n?'':'disabled'}>${ico('play')}${n?`Shu mavzuni yodlash, ${n} ta so'z`:"Bugunga so'z qolmadi"}</button>`:`<p style="margin-bottom:12px">Bu mavzuda hali so'z yo'q. Qanday to'ldiramiz?</p>`}<div class="two" style="margin-top:10px"><button class="btn lt" data-act="dadd">${ico('plus')}So'z qo'shish</button>${c?`<button class="btn lt" data-act="dlist">${ico('book')}So'zlari</button>`:AI?`<button class="btn ac" data-act="dai">${ico('ai')}Claude tanlasin</button>`:`<button class="btn lt" data-act="dbulk">${ico('list')}Ro'yxat bilan</button>`}</div>${c&&AI?`<button class="btn lt full" style="margin-top:10px" data-act="dai">${ico('ai')}Claude yangi so'z tanlasin</button>`:''}`};
+const topH=d=>{const p=plan(d),n=p.due.length+p.nw.length,c=words().filter(inD(d)).length;return`${c?`<button class="btn big full" data-act="dlesson" ${n?'':'disabled'}>${ico('play')}${n?`Shu mavzuni yodlash, ${n} ta so'z`:"Bugunga so'z qolmadi"}</button>`:`<p style="margin-bottom:12px">Bu mavzuda hali so'z yo'q. Qanday to'ldiramiz?</p>`}${UN.has(d)?'':`<div class="two" style="margin-top:10px"><button class="btn lt" data-act="dadd">${ico('plus')}So'z qo'shish</button>${c?`<button class="btn lt" data-act="dlist">${ico('book')}So'zlari</button>`:AI?`<button class="btn ac" data-act="dai">${ico('ai')}Claude tanlasin</button>`:`<button class="btn lt" data-act="dbulk">${ico('list')}Ro'yxat bilan</button>`}</div>${c&&AI?`<button class="btn lt full" style="margin-top:10px" data-act="dai">${ico('ai')}Claude yangi so'z tanlasin</button>`:''}`}`};
 function setupH(){if(cfg.ex==='listen'&&!canSay())cfg.ex='choice';const a=pool(),d=SU.deck,sg=(k,o)=>`<div class="seg">${o.map(([v,l])=>`<button data-set="${k}" data-v="${v}" class="${String(cfg[k])===String(v)?'on':''}">${l}</button>`).join('')}</div>`;
- return`${shh(d?esc(d):SU.ids?`${SU.ids.length} ta so'z`:'Erkin mashq')}${d?topH(d):''}${d&&!words().some(w=>deckOf(w)===d)?manage:`${d?'':`<p class="sub2">Bugungi rejadan tashqari qo'shimcha mashq. So'zlar va mashq turini o'zingiz tanlaysiz.</p>`}<div class="lab">${d?'Yoki mashqni tanlang':'Mashq turi'}</div><div class="xg">${EX.map(([k,n,i])=>`<button data-set="ex" data-v="${k}" class="${cfg.ex===k?'on':''}" ${k==='listen'&&!canSay()?'disabled':''}>${ico(i)}${n}</button>`).join('')}</div><p class="sub2" style="margin-top:10px">${EXD[cfg.ex]}</p>
+ return`${shh(d?esc(d):SU.ids?`${SU.ids.length} ta so'z`:'Erkin mashq')}${d?topH(d):''}${d&&!words().some(inD(d))?manage:`${d?'':`<p class="sub2">Bugungi rejadan tashqari qo'shimcha mashq. So'zlar va mashq turini o'zingiz tanlaysiz.</p>`}<div class="lab">${d?'Yoki mashqni tanlang':'Mashq turi'}</div><div class="xg">${EX.map(([k,n,i])=>`<button data-set="ex" data-v="${k}" class="${cfg.ex===k?'on':''}" ${k==='listen'&&!canSay()?'disabled':''}>${ico(i)}${n}</button>`).join('')}</div><p class="sub2" style="margin-top:10px">${EXD[cfg.ex]}</p>
  ${['choice','card'].includes(cfg.ex)?`<div class="lab">Yo'nalish</div>${sg('dir',[['en',"Ingliz → o'zbek"],['uz',"O'zbek → ingliz"]])}`:''}${SU.ids?'':`<div class="lab">Qaysi so'zlar</div><div class="chips w">${[['all','Hammasi'],['new','Yangilari'],['hard','Xato qilganlarim'],['star','Yulduzli']].map(([v,l])=>`<button class="chip ${SU.st===v?'on':''}" data-sust="${v}">${l}</button>`).join('')}</div>`}
- <div class="lab">Nechta so'z</div>${sg('cnt',[[10,10],[20,20],[30,30],[999,'Hammasi']])}<button class="btn big full" style="margin-top:22px" data-act="sugo" ${a.length?'':'disabled'}>${a.length?`Boshlash, ${Math.min(a.length,cfg.cnt)} ta so'z`:"Mos so'z yo'q"}</button>${d?manage:''}`}`}
+ <div class="lab">Nechta so'z</div>${sg('cnt',[[10,10],[20,20],[30,30],[999,'Hammasi']])}<button class="btn big full" style="margin-top:22px" data-act="sugo" ${a.length?'':'disabled'}>${a.length?`Boshlash, ${Math.min(a.length,cfg.cnt)} ta so'z`:"Mos so'z yo'q"}</button>${d&&!UN.has(d)?manage:''}`}`}
 const setup=(deck='',ids=null)=>{SU={deck,ids,st:'all'};sheet(setupH(),'setup')};
 
 /* ---------- practice ---------- */
@@ -626,7 +1249,7 @@ function revH(){$('#rev').hidden=!rows.length;$('#revL').innerHTML=rows.map((r,i
 /* ---------- topics ---------- */
 const addT=n=>{n=canon(n);if(n&&!topics().some(t=>t.name===n))put({id:'t_'+uid(),kind:'t',name:n,ts:Date.now()});return n};
 const addTo=(d,m='one')=>{if(D.open)D.close();setMode(m);$(m==='list'?'#bulkD':'#aDeck').value=d;st('');go('qoshish');dch()};
-function dch(){const ds=decks().slice(0,14);$$('.dch').forEach(b=>{const i=$('#'+b.dataset.for);if(i)b.innerHTML=ds.map(d=>`<button type="button" class="chip ${i.value.trim()===d?'on':''}" data-dch="${esc(d)}">${esc(d)}</button>`).join('')})}
+function dch(){const ds=decks().filter(d=>!UN.has(d)).slice(0,14);$$('.dch').forEach(b=>{const i=$('#'+b.dataset.for);if(i)b.innerHTML=ds.map(d=>`<button type="button" class="chip ${i.value.trim()===d?'on':''}" data-dch="${esc(d)}">${esc(d)}</button>`).join('')})}
 const LVD={A1:"A1: boshlang'ich, eng oddiy so'zlar",A2:"A2: oddiy, kundalik suhbat uchun",B1:"B1: o'rta, erkinroq gaplashish uchun",B2:"B2: yuqori, IELTS va o'qish uchun"};
 const TN={ai:1,lvl:'A2',n:10};let G=[],gD='',gA=null;
 const tSeg=(k,o)=>`<div class="seg">${o.map(([v,l])=>`<button type="button" data-tk="${k}" data-v="${v}" class="${String(TN[k])===String(v)?'on':''}">${l}</button>`).join('')}</div>`;
@@ -642,14 +1265,14 @@ async function gen(n){const c=gA=new AbortController();gD=n;sheet(`${shh(esc(n))
  catch(e){if(gA!==c)return;sheet(`${shh(esc(n))}<p style="margin-bottom:16px">${esc(aiErr(e))}. Mavzu yaratilgan, so'zlarni keyin ham qo'shishingiz mumkin.</p><div class="two"><button class="btn lt" data-act="gself">O'zim qo'shaman</button><button class="btn" data-act="gre">Qayta urinish</button></div>`,'gen')}}
 
 /* ---------- installable app ---------- */
-const APPV='1.4.0';let iev=null;const stand=()=>!!NAT||matchMedia('(display-mode: standalone),(display-mode: fullscreen)').matches||navigator.standalone===true;
+const APPV='1.5.0';let iev=null;const stand=()=>!!NAT||matchMedia('(display-mode: standalone),(display-mode: fullscreen)').matches||navigator.standalone===true;
 function instUI(){$('#inst').hidden=!(iev&&!C&&!stand()&&Date.now()-LS.get('instHide',0)>14*DAY)}
 async function install(){if(!iev)return;const e=iev;iev=null;e.prompt();try{await e.userChoice}catch(_){}instUI();if(SH.k==='set')$('#sh').innerHTML=setH()}
 addEventListener('beforeinstallprompt',e=>{if(C)return;e.preventDefault();iev=e;$('#instI').src='icons/icon-192.png';instUI()});
 addEventListener('appinstalled',()=>{iev=null;instUI();toast("Yodla o'rnatildi, bosh ekrandan oching")});
 if(!C&&/^https?:$/.test(location.protocol)&&!/claude|anthropic/.test(location.hostname)){if('serviceWorker'in navigator)navigator.serviceWorker.register('sw.js').catch(()=>{});try{navigator.storage.persist().catch(()=>{})}catch(e){}}
 /* updates: the saved copy opens at once, then version.json is checked; a newer page is downloaded behind a small window */
-const NEWS=["Yangilanish yuklanayotganda shunday oyna chiqadi va nima o'zgargani yoziladi","So'zlar aniq britancha ovozda o'qiladi, karnayni ikkinchi marta bossangiz sekin o'qiydi","Har bir so'zga o'zingiz misol qo'shishingiz mumkin"];
+const NEWS=["Yangi bo'lim: Essential 1 kitobidagi 30 ta unit, 600 ta so'z tarjimasi va misollari bilan","Har bir unit necha foiz yodlangani ko'rinib turadi","Lug'atingizda bor so'zlar qayta qo'shilmaydi, ularning natijasi ham unit foiziga kiradi"];
 const WEB=!C&&/^https?:$/.test(location.protocol)&&!/claude|anthropic/.test(location.hostname);
 let updT=0,updOn=false;
 async function update(){if(!WEB||updOn||!navigator.onLine||!$('#sess').hidden||D.open||Date.now()-updT<6e5)return;updT=Date.now();
@@ -678,7 +1301,7 @@ function doImp(){let j;try{j=JSON.parse($('#im').value)}catch(e){toast("Bu matn 
 
 /* ---------- render and events ---------- */
 let rf;function sched(){cancelAnimationFrame(rf);rf=requestAnimationFrame(render)}
-function render(){if(!$('#sess').hidden)return;if(!$('#v-bugun').hidden)home();if(!$('#v-sozlar').hidden)list();if(!$('#v-natija').hidden)result();$('#packs').innerHTML=PACKS.map(packH).join('');dch();$('#dl').innerHTML=decks().map(d=>`<option value="${esc(d)}">`).join('');if(SH.k==='word'&&!$('#sh .spin:not(.st .spin)'))$('#sh').innerHTML=wordH(SH.r)}
+function render(){if(!$('#sess').hidden)return;if(!$('#v-bugun').hidden)home();if(!$('#v-kitob').hidden)book();if(!$('#v-sozlar').hidden)list();if(!$('#v-natija').hidden)result();$('#packs').innerHTML=PACKS.map(packH).join('');dch();$('#dl').innerHTML=decks().filter(d=>!UN.has(d)).map(d=>`<option value="${esc(d)}">`).join('');if(SH.k==='word'&&!$('#sh .spin:not(.st .spin)'))$('#sh').innerHTML=wordH(SH.r)}
 function applyMode(){const r=document.documentElement;cfg.mode==='auto'?delete r.dataset.mode:r.dataset.mode=cfg.mode;LS.set('mode',cfg.mode);bars()}
 const A={
  settings:()=>sheet(setH(),'set'),close:()=>D.close(),yes:()=>{const f=yes;yes=null;D.close();f&&f()},
@@ -688,6 +1311,7 @@ const A={
  selmove:()=>askT("Qaysi mavzuga o'tkazamiz?",'',x=>{x=canon(x);const n=sel.size;[...sel].forEach(i=>{const w=S.m.get(i);w&&put({...w,deck:x})});selM=false;sel.clear();toast(`${n} ta so'z «${x}» mavzusiga o'tdi`);sched()}),
  seldel:()=>sure(`${sel.size} ta so'zni o'chirasizmi?`,"Ularning natijalari ham o'chadi, qaytarib bo'lmaydi.","O'chirish",()=>{[...sel].forEach(drop);selM=false;sel.clear();sched()}),
  star:()=>{const w=S.m.get(SH.r);w&&put({...w,star:!w.star})},edit:()=>editW(SH.r),del:()=>{const i=SH.r,w=S.m.get(i);if(w)sure(`«${w.en}» o'chirilsinmi?`,"So'z natijasi bilan birga o'chadi, qaytarib bo'lmaydi.","O'chirish",()=>drop(i))},newex:b=>newEx(SH.r,b),
+ book:()=>go('kitob'),home:()=>go('bugun'),ugo:()=>{const u=BOOK.units[SH.r-1];addUnit(u);lesson(u.name)},uex:()=>setup(BOOK.units[SH.r-1].name),
  tnew:()=>topicS(),dlesson:()=>lesson(SU.deck),dadd:()=>addTo(SU.deck),dbulk:()=>addTo(SU.deck,'list'),dlist:()=>{fD=SU.deck;lim=80;D.close();go('sozlar')},dai:()=>topicS(SU.deck),gre:()=>gen(gD),gself:()=>addTo(gD),
  gsave:b=>{const a=G.filter(x=>x.on);if(!a.length){toast("Kamida bitta so'z belgilang");return}const t=saveMany(a,gD);D.close();if(b.dataset.go)lesson(gD);else toast(t)},
  dren:()=>{const d=SU.deck;askT('Mavzu nomi',d,x=>{topics().filter(t=>t.name===d).forEach(t=>put({...t,name:x}));words().filter(w=>deckOf(w)===d).forEach(w=>put({...w,deck:x}))})},ddel:()=>{const d=SU.deck,a=words().filter(w=>deckOf(w)===d);sure(`«${d}» o'chirilsinmi?`,a.length?`Ichidagi ${a.length} ta so'z natijalari bilan o'chadi, qaytarib bo'lmaydi.`:"Mavzu bo'sh, so'zlarga ta'sir qilmaydi.","O'chirish",()=>{topics().filter(t=>t.name===d).forEach(t=>drop(t.id));a.forEach(w=>drop(w.id))})},
@@ -702,7 +1326,7 @@ const A={
  copy:copyB,imp:impB,doimp:doImp};
 document.addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;const d=b.dataset;
  if(d.key!=null){if(!e.detail)key(d.key);return}if(d.exed!=null)return exForm(SH.r,+d.exed);if(d.say!=null)return say(d.say,true);if(d.act)return A[d.act]&&A[d.act](b);if(d.w){if(selM&&!$('#v-sozlar').hidden){sel.has(d.w)?sel.delete(d.w):sel.add(d.w);return list()}return openW(d.w)}
- if(d.tadd!=null)return setup(d.tadd);if(d.dch!=null){$('#'+b.parentNode.dataset.for).value=d.dch;return dch()}if(d.tk){TN[d.tk]=/^\d+$/.test(d.v)?+d.v:d.v;[...b.parentNode.children].forEach(x=>x.classList.toggle('on',x===b));if(d.tk==='ai')$('#tnO').hidden=!TN.ai;if(d.tk==='lvl')$('#tnL').textContent=LVD[TN.lvl];return}if(d.ht!=null){hTab=+d.ht;return home()}if(d.rt!=null){rTab=+d.rt;return result()}if(d.deck!=null)return setup(d.deck);if(d.dgo!=null)return lesson(d.dgo);if(d.pack)return addPack(d.pack);if(d.fd!=null){fD=d.fd;lim=80;return list()}if(d.m){st('');return setMode(d.m)}if(d.fill)return fill(d.fill,b);
+ if(d.unit)return sheet(unitH(+d.unit),'unit',+d.unit);if(d.tadd!=null)return setup(d.tadd);if(d.dch!=null){$('#'+b.parentNode.dataset.for).value=d.dch;return dch()}if(d.tk){TN[d.tk]=/^\d+$/.test(d.v)?+d.v:d.v;[...b.parentNode.children].forEach(x=>x.classList.toggle('on',x===b));if(d.tk==='ai')$('#tnO').hidden=!TN.ai;if(d.tk==='lvl')$('#tnL').textContent=LVD[TN.lvl];return}if(d.ht!=null){hTab=+d.ht;return home()}if(d.rt!=null){rTab=+d.rt;return result()}if(d.deck!=null)return setup(d.deck);if(d.dgo!=null)return lesson(d.dgo);if(d.pack)return addPack(d.pack);if(d.fd!=null){fD=d.fd;lim=80;return list()}if(d.m){st('');return setMode(d.m)}if(d.fill)return fill(d.fill,b);
  if(d.set){cfg[d.set]=/^\d+$/.test(d.v)?+d.v:d.v;saveCfg();if(d.set==='mode')applyMode();$('#sh').innerHTML=SH.k==='setup'?setupH():SH.k==='why'?whyH():setH();return sched()}if(d.sust){SU.st=d.sust;$('#sh').innerHTML=setupH();return}
  if(d.shot!=null){URL.revokeObjectURL(shots[d.shot].u);shots.splice(d.shot,1);return shotsH()}
  if(d.op!=null&&Q&&!Q.done){const x=Q.op[d.op],ok=x===Q.w;$$('.op').forEach((o,i)=>{o.disabled=true;o.classList.add(Q.op[i]===Q.w?'r':o===b?'w':'dim')});if(Q.t==='blank')$('#bl').textContent=exParts(Q.e).w;return fb(ok)}
